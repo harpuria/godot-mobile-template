@@ -1,4 +1,4 @@
-"""임시 프로젝트에서 실제 Godot CLI로 configure의 파일 보존, 최초 생성과 임시 ID 차단을 검사한다."""
+"""임시 프로젝트에서 실제 Godot CLI로 configure의 파일 보존, 최초 생성, 임시 ID 차단, 픽셀 아트 스위치를 검사한다."""
 import configparser
 import json
 import os
@@ -77,7 +77,7 @@ class ConfigureTests(unittest.TestCase):
         result = self.configure()
         self.assertEqual(result.returncode, 0, result.stderr)
         presets = self.presets.read_bytes()
-        for name in (b'Android', b'iOS', b'Android Google Play', b'Android ONE store'):
+        for name in (b'Android', b'iOS', b'Android Google Play', b'Android ONE store', b'Web'):
             self.assertIn(b'name="' + name + b'"', presets)
         project = self.project.read_bytes()
         self.assertNotIn(b'Before sync', project)
@@ -111,6 +111,8 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(config['preset.4']['platform'], '"Android"')
         self.assertEqual(config['preset.4.options']['architectures/x86_64'], 'true')
         self.assertNotIn('application/app_store_team_id', config['preset.4.options'])
+        self.assertEqual(config['preset.5']['name'], '"Web"')
+        self.assertEqual(config['preset.5']['platform'], '"Web"')
         before = self.presets.read_bytes()
         self.assertEqual(self.configure().returncode, 0)
         self.assertEqual(self.presets.read_bytes(), before)
@@ -134,7 +136,6 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("Conflicting export preset 'Android'", result.stderr)
         self.assertEqual(self.presets.read_bytes(), original)
         self.assertEqual(self.project.read_bytes(), project)
-
 
     def test_game_scene_rejects_placeholder_package_and_bundle(self):
         self.set_game_values(main_scene='"res://game/main.tscn"')
@@ -163,6 +164,42 @@ class ConfigureTests(unittest.TestCase):
         config = configparser.ConfigParser(interpolation=None)
         config.read(self.presets)
         self.assertEqual(config["preset.0.options"]["package/unique_name"], '"com.mystudio.testgame"')
+        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어 preset은 demo/를 뺀다.
+        self.assertNotIn("demo/*", config["preset.0"]["exclude_filter"])
+        for section in ("preset.1", "preset.2", "preset.3"):
+            self.assertIn("demo/*", config[section]["exclude_filter"].strip('"').split(","), section)
+
+    def test_web_preset_is_threadless_dev_build(self):
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.presets)
+        web = [s for s in config.sections() if config[s].get("name") == '"Web"']
+        self.assertEqual(len(web), 1)
+        self.assertEqual(config[web[0]]["platform"], '"Web"')
+        self.assertEqual(config[web[0]]["export_path"], '"build/web/index.html"')
+        self.assertEqual(config[web[0] + ".options"]["variant/thread_support"], "false")
+        self.assertEqual(config[web[0] + ".options"]["vram_texture_compression/for_mobile"], "true")
+
+    def test_pixel_art_switch_sets_and_restores_project_settings(self):
+        keys = ("textures/canvas_textures/default_texture_filter=0",
+                "2d/snap/snap_2d_transforms_to_pixel=true", "2d/snap/snap_2d_vertices_to_pixel=true")
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for key in keys:
+            self.assertNotIn(key, self.project.read_text())
+        self.set_game_values(pixel_art="true")
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        project = self.project.read_text()
+        for key in keys:
+            self.assertIn(key, project)
+        self.set_game_values(pixel_art="false")
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        project = self.project.read_text()
+        for key in ("default_texture_filter", "snap_2d_transforms_to_pixel", "snap_2d_vertices_to_pixel"):
+            self.assertNotIn(key, project)
 
     def test_disabled_billing_ignores_example_products(self):
         self.use_game_scene()
@@ -174,6 +211,10 @@ class ConfigureTests(unittest.TestCase):
         result = self.configure()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("main_scene is the template demo", result.stdout)
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.presets)
+        for section in ("preset.0", "preset.1", "preset.2", "preset.3"):
+            self.assertNotIn("demo/*", config[section]["exclude_filter"], section)
 
 
 if __name__ == "__main__":

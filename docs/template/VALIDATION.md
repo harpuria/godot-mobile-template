@@ -1,5 +1,29 @@
 # Validation
 
+## 문서 정정·픽셀 아트·세로 기본값·Web preset — 2026-12-16 Agent 확인
+
+Linux cloud container에서 확인했다. Godot 4.7.2 실행 결과는 PR의 GitHub CI를 기준으로 한다.
+
+- **Android 표:** Godot `4.7.2-stable` 소스의 `platform/android/java/app/config.gradle`(compileSdk·targetSdk 36, Build-Tools 36.1.0, NDK 29.0.14206865)와 godot-docs 4.7 원문(Platform 35·Build-Tools 35.0.1·NDK r28b 최소 요구)을 대조해 Gradle 값으로 통일했다.
+- **버전 표기 검사:** `tools/check_docs.py`가 현재 표기에서 0건, README의 Godot 표기를 일부러 바꾼 사본에서 1건을 보고하고 종료 코드 1로 끝나는 것을 확인했다.
+- **configure:** 픽셀 아트 켜기·되돌리기와 `Web` preset 생성은 `tests/test_configure.py`에 검사를 추가했고 CI가 실제 Godot으로 실행한다.
+- **미확인:** Web export 실행과 휴대폰 브라우저 접속(편집기 HTTP Host 설정 절차 포함), 세로 고정의 실기기 동작, 픽셀 아트 설정을 켠 화면.
+
+## 데모 폴더 이동·Godot AI 4.6.2·새 게임 스크립트 — 2026-12-16 Agent 확인
+
+Linux cloud container에서 확인했다. 이 세션에서는 Godot을 직접 실행하지 않았고, Godot 4.7.2 실행 결과는 PR의 GitHub CI(공식 Linux 빌드, SHA-256 검증)를 기준으로 한다.
+
+- **Godot AI 4.6.2 출처:** 공식 릴리스의 `godot-ai-v4-plugin.manifest.json` RSA 서명을 `openssl`로 확인했다(공개 키 SPKI SHA-256 `84ebbd81…d21072`, 이전 4.4.2 애드온 내장 키와 같음). ZIP SHA-256과 파일 345개의 해시·목록이 manifest와 일치했고, 커밋한 `addons/godot_ai/`의 Git blob 해시도 모두 일치했다. upstream `script/v4-release verify`는 실행하지 않았다.
+- **새 게임 스크립트:** 가짜 Godot 실행 파일로 `tools/new_game.sh`의 인자 검사(`com.example`, 잘못된 패키지·방향 거부), 두 번째 실행 거부, `[app]` 키 변경, 예제 상품이 남은 경우 결제 끄기를 확인했다. 실제 Godot 실행은 CI의 `New game script` 단계가 맡는다.
+- **미확인:** 실제 MCP 클라이언트 연결, Android/iOS export·실기기.
+
+### Mac에서 직접 확인할 것(MCP 연결)
+
+1. Godot 4.7.2로 프로젝트를 연다. Godot AI 독의 버전이 4.6.2, 포트가 HTTP 8642·WS 9500인지 확인한다(예전 8000이면 바꾸고 **Apply and Restart Server**). **Keep this project's clients up to date**는 끈다.
+2. 저장소 루트에서 Claude Code를 실행해 프로젝트 MCP를 승인하고 `session_manage(op="list")`가 이 프로젝트 경로와 `readiness="ready"`를 돌려주는지 본다.
+3. Codex에서도 프로젝트를 신뢰 승인한 뒤 같은 호출로 `ready`를 확인한다.
+4. 확인 후 `git status`에 `.mcp.json`·`.codex/config.toml` 변경이 없는지 본다. 결과(날짜, macOS·uv 버전, 두 클라이언트의 `ready` 여부)를 이 문서에 기록한다.
+
 ## 구매 복원·프리셋 재정렬·일시정지 저장 — 2026-11-28
 
 - Android 가짜 결제 SDK가 승인 완료된 광고 제거 토큰을 반환하자 복원 목록에 포함됐다. 재지급·재완료 신호와 미완료 거래는 0건이었고, 다음 스토어 조회가 비어 있으면 복원 목록도 비었다.

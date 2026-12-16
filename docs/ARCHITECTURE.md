@@ -94,4 +94,4 @@ SDK 정보 수신과 실제 스토어/계정 검증은 구분한다. 자세한 �
 6. 양 플랫폼 export 및 기기 검증을 수행하고 전체 dependency BOM을 갱신한다.
 
 의미 없는 EventBus, duplicate singleton, genre-specific manager는 추가하지 않는다.
-실제 사용 사례가 생기기 전에는 빈 events/utils 디렉터리에 코드를 채울 필요가 없다. `ui/popup/`에는 저장 복구 팝업만 둔다.
+범용 이벤트·유틸 폴더는 두지 않는다. 게임 공통 코드는 `game/` 안에 둔다. `ui/popup/`에는 저장 복구 팝업만 둔다.

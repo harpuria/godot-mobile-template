@@ -106,8 +106,8 @@ func _apply_orientation() -> void:
 	var orientations := {"portrait": DisplayServer.SCREEN_PORTRAIT, "landscape": DisplayServer.SCREEN_LANDSCAPE,
 		"sensor": DisplayServer.SCREEN_SENSOR, "sensor_portrait": DisplayServer.SCREEN_SENSOR_PORTRAIT,
 		"sensor_landscape": DisplayServer.SCREEN_SENSOR_LANDSCAPE}
-	var selected := str(GameConfig.value("app", "orientation", "sensor"))
-	DisplayServer.screen_set_orientation(orientations.get(selected, DisplayServer.SCREEN_SENSOR))
+	var selected := str(GameConfig.value("app", "orientation", "portrait"))
+	DisplayServer.screen_set_orientation(orientations.get(selected, DisplayServer.SCREEN_PORTRAIT))
 
 ## Android back은 게임/UI가 처리하도록 전달한다. iOS에는 강제 종료 UI를 제공하지 않는다.
 func _notification(what: int) -> void:

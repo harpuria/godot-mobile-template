@@ -1,5 +1,7 @@
 # 구현 계획 — Template 0.1.0
 
+> 지난 계획 기록이다. 현재 구조는 [CODEBASE_MAP](../../CODEBASE_MAP.md), 변경 내역은 [CHANGELOG](../CHANGELOG.md)를 본다.
+
 기준: Godot 4.7.2 / GDScript / Android, iOS. 특정 게임 구현 제외.
 
 ## 구조 결정

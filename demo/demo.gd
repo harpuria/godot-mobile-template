@@ -24,13 +24,13 @@ func _ready() -> void:
 	_button("Save Test", _save_test)
 	_button("Load Test", _load_test)
 	_button("Play BGM", func():
-		var stream := preload("res://assets/demo/bgm.wav").duplicate() as AudioStreamWAV
+		var stream := preload("res://demo/assets/bgm.wav").duplicate() as AudioStreamWAV
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end = stream.data.size() / 2
 		AudioManager.play_bgm(stream)
 		_log("BGM playing"))
-	_button("Play SFX", func(): AudioManager.play_sfx(preload("res://assets/demo/tone.wav")); _log("SFX playing"))
-	_button("Play UI Sound", func(): AudioManager.play_ui(preload("res://assets/demo/tone.wav")); _log("UI sound playing"))
+	_button("Play SFX", func(): AudioManager.play_sfx(preload("res://demo/assets/tone.wav")); _log("SFX playing"))
+	_button("Play UI Sound", func(): AudioManager.play_ui(preload("res://demo/assets/tone.wav")); _log("UI sound playing"))
 	_button("Stop BGM", AudioManager.stop_bgm)
 	_button("Request Mock Consent", App.privacy.request_consent)
 	_button("Deny Mock Consent", func(): App.privacy.set_mock_status("denied"); App.privacy.request_consent())
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_button("Show Leaderboard", func(): App.game_services.show_leaderboard("DEMO_SCORE"))
 	_button("Show Achievements", App.game_services.show_achievements)
 	_button("Vibrate", func(): MobilePlatform.vibrate(); _log("Vibration requested (mobile only)"))
-	_button("Scene Transition", func(): SceneManager.change_scene("res://scenes/transition_demo.tscn"))
+	_button("Scene Transition", func(): SceneManager.change_scene("res://demo/transition_demo.tscn"))
 	_label("SETTINGS", 24)
 	content.add_child(SettingsPanel.new())
 	App.ads.rewarded_completed.connect(func(id: String): _log("rewarded_completed: " + id))

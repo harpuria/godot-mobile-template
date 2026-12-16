@@ -3,7 +3,9 @@
 최종 Android 통합 확인일: **2026-10-21**. 최신 버전 재확인일: **2026-11-04**. 기준 엔진: **Godot 4.7.2**, Template: **0.5.0**.
 초기 조사는 2026-09-16, GPGS 최초 설치는 2026-10-01이다. 날짜별 실제 검사 결과는 [VALIDATION.md](template/VALIDATION.md)를 따른다.
 
-Godot AI 4.4.2의 원본 commit은 `423954f4314e250fa2602525d461debc91b1a173`, 공식 `godot-ai-v4-plugin.zip`의 SHA-256은 `93b976b68df03352073d36c30b6daa593cdc42322cd10f6dacdec10d049ac9a0`이다. 갱신할 때는 새 태그의 공식 manifest·서명·ZIP을 upstream `script/v4-release verify`로 검증한다. 애드온 전체와 두 클라이언트의 버전·의존성 기준일·Python 범위를 함께 갱신한다. [배포 및 검증 절차](https://github.com/hi-godot/godot-ai/blob/v4.4.2/docs/packaging-distribution.md)
+Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, 공식 `godot-ai-v4-plugin.zip`의 SHA-256은 `3b47ea425873a76de25b67d1920913290d5ac59dafdf6a3f84046e53d436b9b3`, 의존성 기준일(`plugin.cfg`의 `dependency_cutoff`)은 `2026-12-15T14:25:37Z`이다. 2026-12-16에 공식 `godot-ai-v4-plugin.manifest.json`의 RSA 서명을 `openssl dgst -sha256 -verify`로 확인했다. 공개 키는 v4.6.2 소스의 `release_verify.py`에 있는 키이며 SPKI SHA-256 `84ebbd811f3a12c09ff4e236bbbbb9310fc23e03fcfc3717ba546747d0d21072`로, 이전 4.4.2 애드온에 내장된 키와 같다. ZIP 해시와 파일 345개의 해시·목록을 manifest와 대조했고 저장소의 `addons/godot_ai/`도 같은 345개 파일이다(이전 4.4.2: commit `423954f4314e250fa2602525d461debc91b1a173`, ZIP SHA-256 `93b976b68df03352073d36c30b6daa593cdc42322cd10f6dacdec10d049ac9a0`).
+
+갱신할 때는 새 태그의 공식 manifest·서명·ZIP을 upstream `script/v4-release verify`로, 또는 위처럼 서명과 manifest 해시를 직접 확인한다. 애드온 전체와 두 클라이언트의 버전·`--exclude-newer`(새 `dependency_cutoff`)·Python 범위·포트를 한 변경에서 함께 갱신한다. 독의 Update 버튼은 애드온만 바꾸므로 쓰지 않는다. [배포 및 검증 절차](https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/releasing.md), [포트 안내](https://github.com/hi-godot/godot-ai/blob/v4.6.2/docs/port-conflicts.md)
 
 ## 상태의 의미
 
@@ -18,7 +20,7 @@ Godot AI 4.4.2의 원본 commit은 `423954f4314e250fa2602525d461debc91b1a173`, �
 | 구성 | 고정 버전 | 플랫폼 | 상태 / 호환성 근거 |
 | --- | --- | --- | --- |
 | Godot / GDScript | 4.7.2 | All | Locked; 엔진 버전 유지 |
-| [Godot AI](https://github.com/hi-godot/godot-ai/releases/tag/v4.4.2) | 4.4.2 (애드온·Python 서버) | 에디터 전용, 모바일 SDK 없음 | MIT. 서명된 플러그인 ZIP 검증, Godot 4.7.2 Linux 편집기와 MCP stdio 연결 확인 |
+| [Godot AI](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | 4.6.2 (애드온·Python 서버) | 에디터 전용, 모바일 SDK 없음 | MIT. Godot 4.7 이상 지원. 서명된 플러그인 ZIP 검증, CI에서 Godot 4.7.2 import·검사 통과. 실제 MCP 클라이언트 연결은 미확인([VALIDATION](template/VALIDATION.md)) |
 | 공통 Service / Mock / Adapter | Template 0.5.0 | All | In-repo |
 | Godot Play Game Services | v3.4.0 | Android | MIT, AAR 유지; SDK 갱신 후 JNI·기기 로딩 확인, 계정 기능 미검증 |
 | Google Play Games Services v2 | 22.1.0 | Android | Installed, export opt-in |
@@ -191,7 +193,7 @@ API와 후속 설치 절차는 [GAME_SERVICES.md](GAME_SERVICES.md)를 따른다
 
 ## Export toolchain 참고
 
-Godot 4.7 Android 공식 가이드는 **OpenJDK 17**, Android SDK Platform **35**, Build-Tools **35.0.1**, Platform-Tools **35.0.0 이상**, CMake **3.10.2.4988404**, NDK **r28b (28.1.13356709)**를 안내한다. SDK command-line tools는 공식 문서가 `latest`라고만 지정하므로 이 템플릿에서 정확한 revision은 **Unknown / 미고정**이며 실제 설치 후 기록해야 한다. Native plugin 도입 시 그 플러그인의 더 높은 compileSdk 요구를 별도로 조정한다. [Godot 4.7 Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
+Godot 4.7 Android 공식 가이드는 **OpenJDK 17**, Android SDK Platform **35**, Build-Tools **35.0.1**, Platform-Tools **35.0.0 이상**, CMake **3.10.2.4988404**, NDK **r28b (28.1.13356709)**를 안내한다. SDK command-line tools는 공식 문서가 `latest`라고만 지정하므로 이 템플릿에서 정확한 revision은 **Unknown / 미고정**이며 실제 설치 후 기록해야 한다. 다만 4.7.2 Android Gradle 템플릿(`config.gradle`)은 compile/target SDK **36**, Build-Tools **36.1.0**, NDK **29.0.14206865**를 쓰므로 Gradle 빌드용 설치 기준은 이 값으로 통일한다([Android 준비](DEVELOPMENT.md#android-준비)). Native plugin 도입 시 그 플러그인의 더 높은 compileSdk 요구를 별도로 조정한다. [Godot 4.7 Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
 
 iOS는 **macOS + Xcode + 엔진과 일치하는 export templates**가 필요하다. 공식 export 페이지는 특정 macOS/Xcode 최소 숫자를 고정하지 않는다. 따라서 이 문서에서 임의의 최소 버전을 만들지 않으며 검증 기기의 정확한 버전을 후속 기록한다. Team ID와 Bundle ID를 설정하고 Xcode에서 signing/provisioning을 완료해야 한다. [Godot 4.7 iOS export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_ios.html)
 

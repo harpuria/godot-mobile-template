@@ -25,7 +25,7 @@ Template Version: 0.5.0
 
 ### AI로 편집기 연결하기 (선택)
 
-기본 Godot MCP로 **Godot AI 4.4.2**(에디터 플러그인 + Codex·Claude Code 설정)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행하면 바로 연결된다. 다른 MCP를 쓰는 프로젝트는 기존 설정을 유지한다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
+기본 Godot MCP로 **Godot AI 4.6.2**(에디터 플러그인 + Codex·Claude Code 설정, 포트 8642)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행하면 바로 연결된다. 다른 MCP를 쓰는 프로젝트는 기존 설정을 유지한다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
 
 ## 2. 버튼을 눌러 확인하기
 
@@ -49,6 +49,12 @@ Mock 구매 복원은 앱을 끄지 않은 상태에서 확인한다(실제 스�
 ## 3. 내 게임 만들기
 
 1. 새 게임 폴더를 준비한다. 복사 방법과 출처 기록은 [템플릿 적용 절차](docs/template/APPLYING.md)를 따른다(AI 작업 시에도 동일).
+   게임 스켈레톤으로 시작한다면 아래 한 명령이 2~4단계를 대신한다(Godot이 macOS 기본 경로나 PATH에 있어야 함).
+
+   ```bash
+   tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
+   ```
+
 2. Godot에서 **Scene → New Scene → 2D Scene**을 선택해 `game/main.tscn`으로 저장한다.
    기본 화면 구조(타이틀·플레이·결과)가 필요하면 [게임 스켈레톤 예제](examples/game_skeleton/README.md)를 `game/`에 복사한다.
 3. [config/game.cfg](config/game.cfg)의 `[app]` 섹션에서 아래 값을 바꾼다.
@@ -61,7 +67,7 @@ main_scene="res://game/main.tscn"
 orientation="portrait"
 ```
 
-`portrait`는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다.
+`portrait`(기본값)는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다. 픽셀 아트 게임이면 `pixel_art=true`도 넣는다.
 패키지·번들 ID는 게임마다 고유한 값으로 정한다. `main_scene`을 게임 장면으로 바꾼 뒤에는 `com.example`로 시작하는 ID가 남아 있으면 다음 단계의 설정 반영이 오류로 멈춘다. 결제를 쓰지 않으면 `[features]`의 `iap_enabled=false`로 끄고, 쓴다면 [config/products.json](config/products.json)의 예제 상품 ID도 게임 ID로 바꾼다.
 
 4. 프로젝트 폴더에서 아래 명령으로 설정을 반영한다(`godot`이 PATH에 있으면 경로 대신 `godot` 사용).
@@ -82,7 +88,7 @@ orientation="portrait"
 - **Android:** [Android 준비 안내](docs/DEVELOPMENT.md#android-준비)대로 도구를 설치한 뒤, 휴대폰의 **USB 디버깅**을 켜고 연결해 Godot의 Android 실행 버튼을 누른다.
 - **iPhone:** Mac과 Xcode가 필요하다([iOS 준비 안내](docs/DEVELOPMENT.md#ios-준비)).
 
-휴대폰에서 광고·결제를 Mock으로 시험하려면 `config/game.cfg`의 `[services]`를 아래처럼 바꾸고 **Debug 빌드**로 설치한다.
+휴대폰 **Debug 빌드**에서는 광고·결제가 기본으로 Mock으로 동작한다. `config/game.cfg`의 `[services]` 기본값이 이미 아래와 같으므로 바꿀 것은 없고, Debug 빌드로 설치하면 된다(Release 빌드에서는 Mock이 꺼진다).
 
 ```ini
 [services]
@@ -124,7 +130,7 @@ allow_mobile_debug_mocks=true
 | 구성 | 버전 · 출처 | 라이선스 · 포함 SDK · 상태 |
 | --- | --- | --- |
 | Godot / 내장 GDScript | 4.7.2 | MIT, 기준 엔진 |
-| 에디터 MCP | [Godot AI 4.4.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.4.2) | MIT. 애드온·Python 서버 동일 버전, 모바일 SDK 없음 |
+| 에디터 MCP | [Godot AI 4.6.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | MIT. 애드온·Python 서버 동일 버전, 모바일 SDK 없음 |
 | 이 템플릿 | 0.5.0 ([변경 기록](docs/template/CHANGELOG.md)) | 저장소 내 자체 프레임워크 |
 | Android 결제 플러그인 | [GodotGooglePlayBilling 3.3.0](https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/tag/3.3.0) | MIT. Google Billing `9.1.0`; Gradle 옵션으로 포함, 실제 스토어 구매 미검증 |
 | Android 광고 플러그인 | [Poing AdMob 5.1.0](https://github.com/poingstudios/godot-admob-plugin/releases/tag/v5.1.0) | MIT. Google Next-Gen Ads `1.4.0`, UMP `4.0.0`, ConstraintLayout `2.2.0` (Apache-2.0); Gradle 옵션으로 포함 |

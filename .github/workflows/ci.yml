@@ -79,5 +79,31 @@ jobs:
           grep -E "^GAME TESTS.*, 0 failures$" game-tests.log
           if grep -E "SCRIPT ERROR|Parse Error|FAIL:" game-tests.log; then exit 1; fi
 
+      - name: Game tests
+        # 스켈레톤을 game/에 복사한 파생 게임은 자기 검사를 실행한다. 템플릿 저장소처럼 없으면 건너뛴다.
+        run: |
+          if [ ! -f game/tests/game_tests.tscn ]; then
+            echo "game/tests/game_tests.tscn not found; skipping game tests."
+            exit 0
+          fi
+          "$GODOT" --headless --path . --scene res://game/tests/game_tests.tscn 2>&1 | tee game-own-tests.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -E "^GAME TESTS.*, 0 failures$" game-own-tests.log
+          if grep -E "SCRIPT ERROR|Parse Error|FAIL:" game-own-tests.log; then exit 1; fi
+
+      - name: New game script
+        # 템플릿 복사본에서 tools/new_game.sh로 새 게임을 만들고, 템플릿 검사가 게임 설정과 무관하게 통과하는지 확인한다.
+        run: |
+          copy="$RUNNER_TEMP/new-game"
+          cp -R . "$copy"
+          cd "$copy"
+          tools/new_game.sh "CI Game" com.mystudio.cigame portrait
+          grep -qx 'android_package="com.mystudio.cigame"' config/game.cfg
+          grep -qx 'main_scene="res://game/title.tscn"' config/game.cfg
+          "$GODOT" --headless --path . --scene res://tests/integration.tscn 2>&1 | tee integration-new-game.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -E "^INTEGRATION.*, 0 failures$" integration-new-game.log
+          if grep -E "SCRIPT ERROR|Parse Error|FAIL:" integration-new-game.log; then exit 1; fi
+
       - name: Documentation links
         run: python3 tools/check_docs.py

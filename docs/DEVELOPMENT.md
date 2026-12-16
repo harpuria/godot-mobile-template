@@ -61,11 +61,9 @@ Godot Plugin / Native SDK (Android Gradle 옵션 포함)
 addons/                 고정 Android GPGS·Billing·AdMob AAR와 내보내기 연결, ONE store AAR 로컬 출력 위치
 autoload/               App, GameConfig, SaveManager, Settings, AudioManager, SceneManager
 core/
-  events/               예약 디렉터리 (범용 EventBus 없음)
   logging/              개발 로그
   platform/             플랫폼 구분, 기본 진동
   storage/              JSON 파일 입출력
-  utils/                예약 디렉터리
 services/
   ads/ billing/         Service, Android·ONE store 어댑터, Mock
   game_services/        로그인·업적·리더보드 Service, Android·iOS 어댑터, Mock
@@ -75,14 +73,14 @@ ui/
   loading/              화면 전환 오버레이
   settings/             재사용 SettingsPanel
   popup/                저장 복구 팝업(SaveRecoveryPopup)
-scenes/                 bootstrap(초기화 훅), main 검증 화면, 전환 검증 화면, Android 진단
+scenes/                 bootstrap(초기화 훅)
+demo/                   데모(main) 화면, 전환 확인 화면, probes/ Android 진단, assets/ 테스트 음원
 game/                   게임별 코드·저장 구조 (초기에는 README만 존재)
 examples/               game/에 복사해 쓰는 레퍼런스(게임 스켈레톤, 구매 처리). 내보내기 제외
 native/                 템플릿 소유 네이티브 플러그인 소스(ONE store). 내보내기 제외
 config/                 game.cfg, products.json
-assets/demo/            자체 생성 테스트 음원
 tests/                  실제 SceneTree 통합 검사, fixtures/ 검사용 스크립트
-tools/                  설정 동기화(configure.gd), 문서 링크 검사(check_docs.py)
+tools/                  새 게임 시작(new_game.sh), 설정 동기화(configure.gd), 문서 링크·버전 표기 검사(check_docs.py)
 .github/workflows/      headless 통합 검사 CI
 docs/                   설계, 의존성 기록, 개발 안내
   template/             템플릿 적용 절차, 변경 기록, 구현 계획·검증 기록
@@ -109,7 +107,14 @@ python3 tools/check_docs.py
 
 ## Godot MCP
 
-기본 MCP로 Godot AI 4.4.2 에디터 플러그인을 켜 두고, Codex(`.codex/config.toml`)와 Claude Code(`.mcp.json`)에 같은 버전의 stdio 서버를 등록했다. 클라이언트와 Godot는 같은 기기·사용자 계정에서 실행한다.
+기본 MCP로 Godot AI 4.6.2 에디터 플러그인을 켜 두고, Codex(`.codex/config.toml`)와 Claude Code(`.mcp.json`)에 같은 버전의 stdio 서버를 등록했다. 클라이언트와 Godot는 같은 기기·사용자 계정에서 실행한다.
+
+두 클라이언트 설정은 HTTP 포트 **8642**, WebSocket 포트 **9500**을 쓴다(4.6.0부터의 새 설치 기본값). 포트는 프로젝트가 아니라 기기별 Editor Settings에 저장되므로 처음 한 번 아래를 확인한다.
+
+- **포트:** Godot AI 독의 포트가 HTTP 8642·WS 9500인지 본다. 예전 버전을 쓰던 Mac은 8000으로 남아 있을 수 있으니 독에서 8642·9500으로 바꾸고 **Apply and Restart Server**를 누른다. 다른 프로그램이 8642를 쓰고 있어 바꿔야 한다면 `.mcp.json`과 `.codex/config.toml`의 `--port`도 같은 값으로 바꾼다.
+- **자동 수정 끄기:** 독의 **Keep this project's clients up to date**를 끈다. 켜 두면 포트나 설정을 바꿀 때 편집기가 `.mcp.json`·`.codex/config.toml`을 직접 고쳐 저장소에 의도하지 않은 변경이 생긴다.
+- **업데이트:** 독의 Update 버튼은 쓰지 않는다. 애드온만 바뀌어 두 클라이언트 설정의 버전과 어긋난다. 갱신 절차는 [DEPENDENCIES.md](DEPENDENCIES.md)를 따른다.
+- **macOS 무인 실행:** 4.6.0 릴리스 노트에 따르면 화면이 잠긴 동안 일부 명령이 시간 초과될 수 있다(App Nap을 끄면 정상이었다는 보고). AI가 Mac에서 무인으로 편집기를 쓸 때 연결이 안 되면 headless 명령으로 진행한다.
 
 1. `uvx --version`으로 uv **0.9.25 이상**(Python 3.11–3.14)을 확인한다. 첫 연결 시 PyPI에서 서버와 의존성을 내려받는다([uv 설치](https://docs.astral.sh/uv/getting-started/installation/)).
 2. Godot 4.7.2로 프로젝트를 열어 둔 채 저장소 루트에서 클라이언트를 실행한다.
@@ -131,12 +136,20 @@ GODOT_AI_ALLOW_HEADLESS=1 GODOT_AI_DISABLE_TELEMETRY=true godot --headless --edi
 
 ## 새 게임 만들기
 
+새 템플릿 복사본에서는 아래 한 명령이 1·2·4단계와 게임 검사를 한 번에 실행한다(스켈레톤을 `game/`에 복사, `[app]`의 이름·패키지·번들·방향·`main_scene`·`init_script` 설정, 예제 상품이 남아 있으면 결제 끄기, configure, `game/tests` 검사). 방향을 생략하면 `portrait`다.
+
+```bash
+tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
+```
+
+`godot`이 PATH에 없으면 `GODOT` 환경변수를 먼저 찾고, 없으면 macOS 기본 경로(`/Applications/Godot.app/Contents/MacOS/Godot`)를 쓴다. `game/`에 이미 게임 파일이 있으면 아무것도 바꾸지 않고 멈춘다. 직접 구성할 때의 단계는 아래와 같다.
+
 1. 프로젝트를 복사하고 `config/game.cfg`의 이름, 버전, `build_number`, 패키지/번들 ID, 화면 방향을 바꾼다.
 2. [examples/game_skeleton](../examples/game_skeleton/README.md)을 `game/`에 복사하거나 `game/main.tscn`을 직접 만들어 `app/main_scene`에 지정한다.
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
 4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
 5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
-6. 게임 장면에서는 공개 API만 사용한다. 데모 장면과 `assets/demo`는 통합 검사가 쓰므로 지우지 않는다(배포 프리셋에서 자동 제외).
+6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(배포 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.
 
 기존 프로젝트 적용과 출처 기록은 [템플릿 적용 절차](template/APPLYING.md)를 따른다.
@@ -161,7 +174,7 @@ func _on_purchase(product_id: String, transaction: Dictionary) -> void:
 
 | 위치 | 설정 항목 |
 | --- | --- |
-| `app` | `name`, `version`(앱 버전), `build_number`(제출 번호), `android_package`, `ios_bundle`, `orientation`, `main_scene`, `init_script` |
+| `app` | `name`, `version`(앱 버전), `build_number`(제출 번호), `android_package`, `ios_bundle`, `orientation`, `pixel_art`, `main_scene`, `init_script` |
 | `features` | `ads_enabled`, `iap_enabled`, `analytics_enabled`, `review_enabled`, `privacy_enabled`, `game_services_enabled` |
 | `services` | `mode`(`mock` 또는 `native`), `allow_mobile_debug_mocks` |
 | `save` | `autosave_seconds`(기본 30초), `recovery_popup`(기본 `true`) |
@@ -172,31 +185,37 @@ func _on_purchase(product_id: String, transaction: Dictionary) -> void:
 | `products.json` | 논리 ID → `type`, `android`, `onestore`, `ios` |
 
 운영 ID와 공개 키는 Git에서 제외되는 `config/android.local.cfg`, `config/game_services.local.cfg`에 둔다. 내보내기 시 허용된 키만 빌드에 주입한다.
-`orientation`은 `sensor`(기본값), `portrait`, `landscape`, `sensor_portrait`, `sensor_landscape` 중 하나를 쓴다.
+`orientation`은 `portrait`(기본값, 세로 고정), `landscape`, `sensor`, `sensor_portrait`, `sensor_landscape` 중 하나를 쓴다.
+`pixel_art=true`면 configure가 캔버스 텍스처 필터를 Nearest로, 2D 변환·정점 스냅을 켜서 픽셀 아트가 흐려지지 않게 한다. `false`(기본값)로 되돌리고 다시 실행하면 Godot 기본값으로 돌아간다.
 
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 ```
 
-- 이름·버전·화면 방향을 `project.godot`에, 패키지/번들 ID·버전·`build_number`를 모든 Android·iOS 프리셋에 반영한다.
+- 이름·버전·화면 방향·픽셀 아트 설정을 `project.godot`에, 패키지/번들 ID·버전·`build_number`를 모든 Android·iOS 프리셋에 반영한다.
 - `Android Google Play`(AAB)·`Android ONE store`(APK) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
+- 개발 전용 `Web` 프리셋(스레드 없음, 모바일용 ETC2/ASTC 텍스처 포함)을 맞춘다([휴대폰 브라우저로 확인하기](#휴대폰-브라우저로-확인하기-web-개발-전용)).
 - 서명 설정과 진단(`probe`) 프리셋은 건드리지 않는다. 기존 `export_presets.cfg` 파싱에 실패하면 파일을 덮어쓰지 않고 종료한다.
 - 스토어 제출마다 `build_number`를 올리고 다시 실행한다([STORE_RELEASE.md](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
 
 ## Android 준비
 
-[Godot 4.7 공식 Android 내보내기 안내](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)의 최소 요구 사항이다.
-네이티브 SDK·Gradle 빌드는 **compile/target SDK 36, Build-Tools 36.1.0, min SDK 24**로 검증했으므로 36 버전도 함께 설치한다.
+아래 표는 Godot 4.7.2 Android Gradle 템플릿(`platform/android/java/app/config.gradle`)이 쓰는 버전이다. 템플릿의 네이티브 SDK·Gradle 빌드는 이 버전으로 검증했다.
+[Godot 4.7 공식 Android 내보내기 안내](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)는 최소 요구로 Platform 35·Build-Tools 35.0.1·NDK r28b를 적지만, Gradle 빌드는 아래 버전을 찾으므로 처음부터 이 버전으로 설치한다.
 
 | 도구 | 기준 버전 |
 | --- | --- |
 | JDK | OpenJDK 17 권장 |
-| Android SDK Platform | 35 (네이티브 빌드는 36 추가 설치) |
-| Build-Tools | 35.0.1 (네이티브 빌드는 36.1.0 추가 설치) |
+| Android SDK Platform | 36 (compile/target SDK 36, min SDK 24) |
+| Build-Tools | 36.1.0 |
 | Platform-Tools | 35.0.0 이상 |
 | CMake | 3.10.2.4988404 |
-| NDK | r28b / 28.1.13356709 |
+| NDK | 29.0.14206865 |
 | Command-line tools | 설치 버전 BOM에 기록 |
+
+```bash
+sdkmanager --sdk_root=<android_sdk_path> "platform-tools" "build-tools;36.1.0" "platforms;android-36" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;29.0.14206865"
+```
 
 네이티브 SDK가 필요 없는 기본 디버그 APK(`Use Gradle Build=false`)는 Custom Build Template 없이 빌드할 수 있다.
 **Google Play AAB나 Android 플러그인 통합 시에는 Gradle 빌드와 4.7.2 Android Build Template이 필요하다**([공식 Gradle 안내](https://docs.godotengine.org/en/4.7/tutorials/export/android_gradle_build.html)).
@@ -320,6 +339,18 @@ godot --headless --path . --export-debug iOS build/ios/game.zip
 - `Android`는 개발용 APK(Gradle 미사용), 스토어 업로드는 `Android Google Play`(AAB)·`Android ONE store`(APK, Android Build Template 필요)를 쓴다. iOS 릴리스는 Xcode 서명·Archive까지 마쳐야 한다.
 - 패키지에 `config/game.cfg`·`products.json`은 포함되고, `tests/`, `tools/`, `docs/`, `examples/`, `native/`, 로컬 설정은 제외된다. `main_scene`이 데모가 아니면 배포 프리셋에서 데모·진단 파일도 자동 제외된다(통합 검사 때문에 저장소에서 지우지는 않는다).
 - 실제 빌드·기기 검증 범위는 [검증 기록](template/VALIDATION.md) 참고(실제 스토어 구매·계정 기능과 iOS는 미검증).
+
+### 휴대폰 브라우저로 확인하기 (Web, 개발 전용)
+
+Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화면과 조작감을 빠르게 볼 때 쓴다. 스토어 배포용이 아니며, 광고·결제·게임 서비스는 Mock으로만 동작하고 저장 데이터는 브라우저에 남는다.
+
+1. **Editor → Manage Export Templates…**에 4.7.2 export templates(Web 포함)가 설치돼 있는지 확인한다.
+2. **Editor → Editor Settings → Export → Web**에서 **HTTP Host**를 `0.0.0.0`으로 바꾼다(기본값은 이 Mac에서만 열린다). 포트는 기본 8060이다.
+3. 편집기 오른쪽 위 실행 버튼 옆의 **Remote Deploy(Run in Browser)**에서 `Web`을 누른다. Mac 브라우저가 열리면 주소를 확인한다.
+4. Mac의 IP를 확인한다(`ipconfig getifaddr en0`). 휴대폰 브라우저에서 Mac 브라우저 주소의 `localhost`를 그 IP로 바꿔 연다(예: `http://192.168.0.10:8060/tmp_js_export.html`).
+5. macOS 방화벽이 Godot의 연결을 물으면 허용한다. 끝나면 HTTP Host를 다시 기본값으로 돌려도 된다.
+
+명령으로 파일만 만들 때는 `godot --headless --path . --export-debug Web build/web/index.html`을 쓴다. 이 경우 `.wasm`을 올바른 형식으로 보내는 정적 서버가 필요하다.
 
 ## 의존성 업그레이드 정책
 
