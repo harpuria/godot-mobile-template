@@ -135,7 +135,6 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(self.presets.read_bytes(), original)
         self.assertEqual(self.project.read_bytes(), project)
 
-
     def test_game_scene_rejects_placeholder_package_and_bundle(self):
         self.set_game_values(main_scene='"res://game/main.tscn"')
         self.assert_rejected_without_writes(
@@ -163,6 +162,10 @@ class ConfigureTests(unittest.TestCase):
         config = configparser.ConfigParser(interpolation=None)
         config.read(self.presets)
         self.assertEqual(config["preset.0.options"]["package/unique_name"], '"com.mystudio.testgame"')
+        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어 preset은 demo/를 뺀다.
+        self.assertNotIn("demo/*", config["preset.0"]["exclude_filter"])
+        for section in ("preset.1", "preset.2", "preset.3"):
+            self.assertIn("demo/*", config[section]["exclude_filter"].strip('"').split(","), section)
 
     def test_disabled_billing_ignores_example_products(self):
         self.use_game_scene()
@@ -174,6 +177,10 @@ class ConfigureTests(unittest.TestCase):
         result = self.configure()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("main_scene is the template demo", result.stdout)
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.presets)
+        for section in ("preset.0", "preset.1", "preset.2", "preset.3"):
+            self.assertNotIn("demo/*", config[section]["exclude_filter"], section)
 
 
 if __name__ == "__main__":

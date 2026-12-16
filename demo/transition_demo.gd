@@ -12,4 +12,4 @@ func _ready() -> void:
 	App.back_requested.connect(_back)
 
 func _back() -> void:
-	SceneManager.change_scene("res://scenes/main.tscn")
+	SceneManager.change_scene("res://demo/main.tscn")

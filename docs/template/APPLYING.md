@@ -54,8 +54,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | `native/android/onestore_iap/` | ONE store 결제 플러그인 소스와 `build.sh`(내보내기 제외, 미사용 시 제외 가능) |
 | `examples/` | `game/`에 복사해 쓰는 레퍼런스(스켈레톤·구매 처리). 통합 검사·CI용, 내보내기 제외 |
 | `scenes/bootstrap.*` | 진입점(수정 금지). 게임 초기화는 `app/init_script` 훅 사용 |
-| `scenes/main.tscn`, `scenes/demo.gd`, `scenes/transition_demo.*`, `assets/demo/` | 통합 검사용 화면·음원(지우면 `tests/integration.tscn` 실패) |
-| `scenes/android_game_services_probe.*`, `scenes/android_services_probe.*` | `pgs_probe`, `android_services_probe` 진단 장면(배포 프리셋에서 자동 제외) |
+| `demo/` | 데모·전환 확인 화면과 테스트 음원(지우면 `tests/integration.tscn` 실패), `demo/probes/`의 `pgs_probe`·`android_services_probe` 진단 장면. 게임 장면을 쓰면 배포 프리셋에서 자동 제외 |
 | `tests/` | 프레임워크 회귀 검사(게임 검사는 `game/tests/`에 별도 작성) |
 | `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md`, `docs/ONESTORE.md`, `docs/PGS_ANDROID_DEPENDENCIES.txt`, `docs/ANDROID_SERVICES_DEPENDENCIES.txt` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
 | `docs/template/` | 출처 버전의 변경·계획·검증 기록(읽기 전용 참고) |
@@ -83,6 +82,18 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 게임의 구현 계획과 검증 기록은 `docs/IMPLEMENTATION_PLAN.md`, `docs/VALIDATION.md` 등 게임 전용 문서로 따로 만든다.
 
 ## 4. 게임에 맞게 설정하기
+
+**새 게임(2단계에서 빈 폴더에 복사한 경우):** 아래 한 명령이 스켈레톤 복사, `[app]` 설정, configure, 게임 검사를 한 번에 실행한다. 패키지 ID는 게임 고유값(`com.example.*` 금지), 방향은 `portrait`(기본)·`landscape`·`sensor`·`sensor_portrait`·`sensor_landscape` 중 하나다.
+
+```bash
+tools/new_game.sh "내 게임" com.mystudio.mygame portrait
+```
+
+- `godot`이 PATH에 없으면 `GODOT=/Applications/Godot.app/Contents/MacOS/Godot tools/new_game.sh ...`처럼 경로를 지정한다(macOS 기본 경로는 자동으로 찾는다).
+- `game/`에 이미 게임 파일이 있으면 아무것도 바꾸지 않고 멈춘다. `config/products.json`에 예제 상품이 남아 있으면 `iap_enabled=false`로 꺼 두므로, 결제를 쓸 때는 상품을 정의한 뒤 다시 켜고 configure를 실행한다.
+- 끝나면 버전·`build_number`와 쓰지 않는 기능 플래그만 아래 1·2번대로 확인하고 5단계로 간다.
+
+**기존 게임이나 직접 구성하는 경우:**
 
 1. `config/game.cfg`의 `[app]`을 수정한다: `name`, `version`(앱 버전), `build_number`, `android_package`, `ios_bundle`(`com.example.*` 금지), `orientation`, `main_scene`.
 2. 쓰지 않는 기능은 `[features]`에서 `false`로 끈다. 상품은 `config/products.json`에 정의하며(`android`, `onestore`, `ios` 키), 배포 프리셋의 SDK 포함 옵션은 이 플래그에 맞춰 자동 설정된다. 결제를 켜 두면 예제 상품의 `com.example.*` ID도 게임 ID로 바꾸거나 예제 상품을 지운다.
@@ -128,7 +139,7 @@ python3 tools/check_docs.py
 
 ```bash
 git -C /tmp/godot-mobile-template fetch --tags
-git -C /tmp/godot-mobile-template diff v0.4.0 v0.5.0 -- autoload core services ui scenes tests tools addons examples native project.godot export_presets.cfg docs .github
+git -C /tmp/godot-mobile-template diff v0.4.0 v0.5.0 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
 ```
 
 3. 프레임워크 경로의 변경만 반영한다(`game/`, 게임이 바꾼 `config/` 값, 게임 문서는 덮어쓰지 않고 `config/game.cfg`는 새 키만 추가).

@@ -4,6 +4,8 @@
 
 - At the start of a new task, read [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) for entry points, ownership, task-to-file mappings and validation routes. Follow its task-specific document links before editing the relevant area.
 - For live Godot editor work, use the Godot MCP selected by the user or the receiving project. The template default is Godot AI. See [connection and replacement](docs/DEVELOPMENT.md#godot-mcp).
+- If no editor is open or the MCP does not connect on the first try, continue with the headless commands in [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md#변경-후-검증). Do not wait or retry the connection.
+- To start a new game on a fresh template copy, run `tools/new_game.sh "<name>" <package_id> [orientation]` instead of the manual skeleton copy steps.
 - When applying this template to a new or existing game, or updating a derived game to a newer template version, follow [docs/template/APPLYING.md](docs/template/APPLYING.md).
 
 ## Commands
@@ -40,12 +42,13 @@
 - `tools/configure.gd` exits with code 1 while `main_scene` is a game scene and the package, bundle or in-use product IDs still start with `com.example`. Replace the IDs; do not bypass the check.
 - Record actual validation and remaining limits of template features in `docs/template/VALIDATION.md`; a derived game records its own validation in its game documents. Do not claim device verification from Desktop tests.
 - Keep production IDs, signing material and secrets outside Git.
+- Update Godot AI as one change: the whole `addons/godot_ai/` from the verified official ZIP, plus the version, `--exclude-newer` cutoff and port in `.mcp.json` and `.codex/config.toml`. Do not use the dock's Update button, because it changes only the add-on.
 
 ## Code and documentation
 
 - Use GDScript, simple explicit APIs and typed public boundaries.
 - Add a short Korean `##` class description at the top of each `.gd` file and Korean doc comments for major methods.
-- Keep game rules and data schemas in `game/`; register save schema and migrations through the `app/init_script` hook instead of editing `scenes/bootstrap.gd`. Adapters must not grant game-specific rewards.
+- Keep game rules and data schemas in `game/`; register save schema and migrations through the `app/init_script` hook instead of editing `scenes/bootstrap.gd`. `demo/` holds the template demo and device diagnostic scenes; do not put game code there. Adapters must not grant game-specific rewards.
 - Keep generated design/plan/validation documents under `docs/` and update README entry points when behavior changes. `docs/template/` holds template history and procedures; do not use it for game plans or design.
 - When changing the template version, update `GameConfig.TEMPLATE_VERSION`, README and `docs/template/CHANGELOG.md` together.
 - Update `docs/CODEBASE_MAP.md` in the same change when moving files or changing entry flows, public access APIs, configuration propagation or validation commands.

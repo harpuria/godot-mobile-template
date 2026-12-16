@@ -5,10 +5,10 @@ const INIT_METHOD := "before_app_initialize"
 
 func _ready() -> void:
 	if OS.has_feature("android_services_probe"):
-		SceneManager.change_scene("res://scenes/android_services_probe.tscn", false)
+		SceneManager.change_scene("res://demo/probes/android_services_probe.tscn", false)
 		return
 	if OS.has_feature("pgs_probe"):
-		SceneManager.change_scene("res://scenes/android_game_services_probe.tscn", false)
+		SceneManager.change_scene("res://demo/probes/android_game_services_probe.tscn", false)
 		return
 	var init_script := str(GameConfig.value("app", "init_script", ""))
 	var init_error := run_init_script(init_script)
@@ -16,7 +16,7 @@ func _ready() -> void:
 		push_error("Game init script failed (%s): %s" % [error_string(init_error), init_script])
 	App.initialize()
 	await resolve_save_failure(self)
-	SceneManager.change_scene(str(GameConfig.value("app", "main_scene", "res://scenes/main.tscn")))
+	SceneManager.change_scene(str(GameConfig.value("app", "main_scene", "res://demo/main.tscn")))
 
 ## 게임 초기화 script의 before_app_initialize()를 App.initialize() 전에 한 번 호출한다.
 ## 경로가 비어 있으면 OK를 반환한다. 실패 시 hook을 호출하지 않고 오류 코드를 반환한다.

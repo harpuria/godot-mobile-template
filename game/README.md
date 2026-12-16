@@ -31,4 +31,4 @@ func before_app_initialize() -> void:
 
 게임은 `purchase_token`(네이티브)·`transaction_id`(Mock) 기준 중복 지급 방지와 영구 권한(entitlement) 정책을 직접 정의해야 한다.
 시작점으로 `examples/purchase_ledger/purchase_ledger.gd`를 이 디렉터리로 복사해 지급 규칙을 수정한다([구매 처리 예제 안내](../examples/purchase_ledger/README.md)).
-Mock 거래는 실제 결제 증거가 아니다. 프레임워크 검증용 데모 파일은 `scenes/`와 `assets/demo/`에 있다.
+Mock 거래는 실제 결제 증거가 아니다. 프레임워크 검증용 데모·진단 장면과 음원은 `demo/`에 있다.

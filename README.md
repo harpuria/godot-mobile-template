@@ -25,7 +25,7 @@ Template Version: 0.5.0
 
 ### AI로 편집기 연결하기 (선택)
 
-기본 Godot MCP로 **Godot AI 4.4.2**(에디터 플러그인 + Codex·Claude Code 설정)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행하면 바로 연결된다. 다른 MCP를 쓰는 프로젝트는 기존 설정을 유지한다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
+기본 Godot MCP로 **Godot AI 4.6.2**(에디터 플러그인 + Codex·Claude Code 설정, 포트 8642)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행하면 바로 연결된다. 다른 MCP를 쓰는 프로젝트는 기존 설정을 유지한다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
 
 ## 2. 버튼을 눌러 확인하기
 
@@ -49,6 +49,12 @@ Mock 구매 복원은 앱을 끄지 않은 상태에서 확인한다(실제 스�
 ## 3. 내 게임 만들기
 
 1. 새 게임 폴더를 준비한다. 복사 방법과 출처 기록은 [템플릿 적용 절차](docs/template/APPLYING.md)를 따른다(AI 작업 시에도 동일).
+   게임 스켈레톤으로 시작한다면 아래 한 명령이 2~4단계를 대신한다(Godot이 macOS 기본 경로나 PATH에 있어야 함).
+
+   ```bash
+   tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
+   ```
+
 2. Godot에서 **Scene → New Scene → 2D Scene**을 선택해 `game/main.tscn`으로 저장한다.
    기본 화면 구조(타이틀·플레이·결과)가 필요하면 [게임 스켈레톤 예제](examples/game_skeleton/README.md)를 `game/`에 복사한다.
 3. [config/game.cfg](config/game.cfg)의 `[app]` 섹션에서 아래 값을 바꾼다.
@@ -124,7 +130,7 @@ allow_mobile_debug_mocks=true
 | 구성 | 버전 · 출처 | 라이선스 · 포함 SDK · 상태 |
 | --- | --- | --- |
 | Godot / 내장 GDScript | 4.7.2 | MIT, 기준 엔진 |
-| 에디터 MCP | [Godot AI 4.4.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.4.2) | MIT. 애드온·Python 서버 동일 버전, 모바일 SDK 없음 |
+| 에디터 MCP | [Godot AI 4.6.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | MIT. 애드온·Python 서버 동일 버전, 모바일 SDK 없음 |
 | 이 템플릿 | 0.5.0 ([변경 기록](docs/template/CHANGELOG.md)) | 저장소 내 자체 프레임워크 |
 | Android 결제 플러그인 | [GodotGooglePlayBilling 3.3.0](https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/tag/3.3.0) | MIT. Google Billing `9.1.0`; Gradle 옵션으로 포함, 실제 스토어 구매 미검증 |
 | Android 광고 플러그인 | [Poing AdMob 5.1.0](https://github.com/poingstudios/godot-admob-plugin/releases/tag/v5.1.0) | MIT. Google Next-Gen Ads `1.4.0`, UMP `4.0.0`, ConstraintLayout `2.2.0` (Apache-2.0); Gradle 옵션으로 포함 |

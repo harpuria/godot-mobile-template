@@ -8,7 +8,21 @@
 
 버전 번호와 날짜는 태그를 달 때 정한다.
 
+### 추가
+
+- `tools/new_game.sh "이름" 패키지ID [방향]`: 새 템플릿 복사본에서 스켈레톤 복사·경로 치환·`[app]` 설정·configure·게임 검사를 한 번에 실행한다.
+  예제 상품(`com.example.*`)이 남아 있으면 `iap_enabled=false`로 끈다. CI가 템플릿 복사본에서 이 스크립트를 실행하고 통합 검사를 다시 돌린다.
+- CI: `game/tests/game_tests.tscn`이 있으면 실행한다(파생 게임의 게임 검사). 없으면 건너뛴다.
+- AGENTS: 편집기가 없거나 MCP가 한 번에 연결되지 않으면 기다리지 말고 headless 명령으로 진행한다. Godot AI는 애드온과 두 클라이언트 설정을 함께 갱신한다.
+
 ### 변경
+
+- 데모·진단 장면과 테스트 음원을 `demo/`로 옮겼다. `scenes/`에는 bootstrap만 남는다.
+  `scenes/main.tscn` → `demo/main.tscn`, `scenes/demo.gd`·`transition_demo.*` → `demo/`, `scenes/android_*_probe.*` → `demo/probes/`,
+  `assets/demo/*.wav` → `demo/assets/`. 기본 `main_scene`은 `res://demo/main.tscn`이며, 게임 장면을 쓰면 iOS·스토어 preset이 `demo/*`를 뺀다.
+  `tests/`는 모든 preset에서 빠지므로 개발용 Android preset과 진단 preset이 쓰는 데모를 `tests/` 대신 별도 폴더에 두었다.
+- Godot AI 4.4.2 → 4.6.2. 4.5.0의 보안 수정(서버가 꺼진 사이 같은 기기의 다른 프로그램이 포트를 잡으면 접근 토큰을 받을 수 있던 문제)을 포함한다.
+  클라이언트 설정(`.mcp.json`, `.codex/config.toml`)은 `godot-ai==4.6.2`, 의존성 기준일 `2026-12-15T14:25:37Z`, HTTP 포트 8642(4.6.0 새 기본값)로 바꿨다.
 
 - 템플릿 통합 검사(`tests/integration.tscn`)가 게임의 `config/` 대신 `tests/fixtures/game.cfg`·`tests/fixtures/products.json`을 읽는다.
   게임이 기능 플래그·상품·업적 ID·서비스 mode를 바꿔도 템플릿 검사를 고치지 않고 통과해야 한다.
@@ -29,6 +43,11 @@
   게임 ID로 바꾸거나, 결제를 쓰지 않으면 `iap_enabled=false`로 끈다. Android 상품 ID를 `config/android.local.cfg`에만 두었다면
   CI에는 그 파일이 없으므로 `config/products.json`이나 `config/game.cfg`의 `[billing] android_product_ids`에도 실제 ID를 둔다.
 - 게임이 통합 검사를 맞추려고 `tests/integration.gd`나 `tests/android_services_checks.gd`를 고쳤다면 그 수정을 되돌리고 새 파일을 받는다.
+- 데모 이동: `scenes/main.tscn`, `scenes/demo.gd`, `scenes/transition_demo.*`, `scenes/android_*_probe.*`, `assets/demo/`를 지우고 새 `demo/`를 받는다.
+  `config/game.cfg`의 `main_scene`이 아직 `res://scenes/main.tscn`이면 `res://demo/main.tscn`으로 바꾼다. 게임 코드가 데모 경로를 참조했다면 함께 고친다.
+- Godot AI: `addons/godot_ai/`를 통째로 바꾸고 두 클라이언트 설정을 함께 받는다(다른 MCP를 쓰는 게임은 건너뛴다).
+  예전 버전을 쓰던 기기는 Editor Settings에 포트 8000이 남아 있으므로 Godot AI 독에서 HTTP 8642·WS 9500으로 바꾸고 서버를 다시 시작한다.
+  독의 "Keep this project's clients up to date"는 꺼 둔다([연결 안내](../DEVELOPMENT.md#godot-mcp)).
 
 ## 0.5.0 — 2026-11-10
 

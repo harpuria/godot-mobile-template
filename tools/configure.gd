@@ -2,11 +2,11 @@
 ## 개발용 Android/iOS preset과 스토어 배포 preset(Google Play AAB, ONE store APK)을 함께 관리한다.
 extends SceneTree
 
-const DEMO_SCENE := "res://scenes/main.tscn"
+const DEMO_SCENE := "res://demo/main.tscn"
 const PRESETS_PATH := "res://export_presets.cfg"
 const BASE_EXCLUDE := "tests/*,game/tests/*,tools/*,docs/*,examples/*,native/*,addons/godot_ai/*,*.md,config/*.local.*"
-## 게임 main_scene이 데모가 아니면 배포 preset에서 데모·진단 장면과 음원을 제외한다.
-const RELEASE_EXCLUDE := "scenes/main.tscn,scenes/demo.gd,scenes/transition_demo.*,scenes/android_services_probe.*,scenes/android_game_services_probe.*,assets/demo/*"
+## 게임 main_scene이 데모가 아니면 배포 preset에서 데모·진단 장면과 음원(`demo/`)을 제외한다.
+const RELEASE_EXCLUDE := "demo/*"
 const INCLUDE := "config/game.cfg,config/products.json"
 const PRODUCTS_PATH := "res://config/products.json"
 ## 결제 상품 ID의 로컬 override 원본. Android exporter와 같은 순서(game.cfg → 이 파일)로 읽는다.
