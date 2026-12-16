@@ -67,7 +67,7 @@ main_scene="res://game/main.tscn"
 orientation="portrait"
 ```
 
-`portrait`는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다.
+`portrait`(기본값)는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다. 픽셀 아트 게임이면 `pixel_art=true`도 넣는다.
 패키지·번들 ID는 게임마다 고유한 값으로 정한다. `main_scene`을 게임 장면으로 바꾼 뒤에는 `com.example`로 시작하는 ID가 남아 있으면 다음 단계의 설정 반영이 오류로 멈춘다. 결제를 쓰지 않으면 `[features]`의 `iap_enabled=false`로 끄고, 쓴다면 [config/products.json](config/products.json)의 예제 상품 ID도 게임 ID로 바꾼다.
 
 4. 프로젝트 폴더에서 아래 명령으로 설정을 반영한다(`godot`이 PATH에 있으면 경로 대신 `godot` 사용).
@@ -88,7 +88,7 @@ orientation="portrait"
 - **Android:** [Android 준비 안내](docs/DEVELOPMENT.md#android-준비)대로 도구를 설치한 뒤, 휴대폰의 **USB 디버깅**을 켜고 연결해 Godot의 Android 실행 버튼을 누른다.
 - **iPhone:** Mac과 Xcode가 필요하다([iOS 준비 안내](docs/DEVELOPMENT.md#ios-준비)).
 
-휴대폰에서 광고·결제를 Mock으로 시험하려면 `config/game.cfg`의 `[services]`를 아래처럼 바꾸고 **Debug 빌드**로 설치한다.
+휴대폰 **Debug 빌드**에서는 광고·결제가 기본으로 Mock으로 동작한다. `config/game.cfg`의 `[services]` 기본값이 이미 아래와 같으므로 바꿀 것은 없고, Debug 빌드로 설치하면 된다(Release 빌드에서는 Mock이 꺼진다).
 
 ```ini
 [services]

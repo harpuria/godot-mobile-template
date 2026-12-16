@@ -14,6 +14,9 @@
   예제 상품(`com.example.*`)이 남아 있으면 `iap_enabled=false`로 끈다. CI가 템플릿 복사본에서 이 스크립트를 실행하고 통합 검사를 다시 돌린다.
 - CI: `game/tests/game_tests.tscn`이 있으면 실행한다(파생 게임의 게임 검사). 없으면 건너뛴다.
 - AGENTS: 편집기가 없거나 MCP가 한 번에 연결되지 않으면 기다리지 말고 headless 명령으로 진행한다. Godot AI는 애드온과 두 클라이언트 설정을 함께 갱신한다.
+- `[app] pixel_art`(기본 `false`): `true`면 configure가 캔버스 텍스처 필터 Nearest와 2D 변환·정점 픽셀 스냅을 켠다. `false`로 되돌리면 Godot 기본값으로 돌아간다.
+- 개발 전용 `Web` export preset(스레드 없음, 모바일 ETC2/ASTC 포함): 같은 Wi-Fi의 휴대폰 브라우저로 편집기 로컬 서버에 접속해 확인한다. configure가 없으면 만든다.
+- `tools/check_docs.py`: `GameConfig.ENGINE_VERSION`·`TEMPLATE_VERSION`과 CI `GODOT_VERSION`, README 머리말, `project.godot` features 표기가 다르면 실패한다.
 
 ### 변경
 
@@ -31,8 +34,16 @@
 - `tools/configure.gd`: `main_scene`이 데모가 아닐 때 `android_package`·`ios_bundle`, 그리고 결제를 켠 경우 실제로 쓰일 상품 ID
   (`[billing] *_product_ids` override와 `config/android.local.cfg` 반영)가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
 
+- 기본 화면 방향을 `sensor`에서 `portrait`(세로 고정)로 바꿨다. 기본 화면 크기(720×1280)와 맞춘 것이며 configure와 `App`의 기본값도 `portrait`다.
+- `.gitignore`의 `*secret*`, `*credentials*`를 `*.secret`, `*.secrets`, `client_secret*.json`, `*credentials*.json`, `*service-account*.json`으로 좁혔다.
+  `secret_room.tscn` 같은 게임 파일이 조용히 커밋에서 빠지던 문제를 막는다. `/export_credentials.cfg`는 계속 제외된다.
+- 지난 계획 문서(`IMPLEMENTATION_PLAN.md`, `ANDROID_INTEGRATION_PLAN.md`)를 `docs/template/history/`로 옮기고, 빈 예약 폴더 `core/events/`, `core/utils/`를 지웠다.
+
 ### 수정
 
+- 문서: Android 준비 표를 4.7.2 Gradle 템플릿 값(Platform 36, Build-Tools 36.1.0, NDK 29.0.14206865)으로 통일했다. 이전 표는 35·35.0.1·NDK 28을 기준으로 적어 Gradle 빌드 때 추가 설치가 필요했다.
+- 문서: Google Play target API 36 요건 날짜를 2026-08-31로 바로잡았다(2025-08-31로 잘못 적혀 있었다).
+- README: 휴대폰 Debug 빌드의 Mock은 기본값으로 이미 켜져 있다고 고쳤다(설정을 바꾸라고 안내하고 있었다).
 - 테스트: 게임 설정이 바뀌면 통합 검사가 FAIL을 낸 뒤 끝나지 않았다(재현: `ads_enabled=false`, 상품 `NO_ADS` 하나).
   검사 전용 설정 분리와 함께 전체 실행 120초, 장면 전환 대기 5초 상한을 두어 넘으면 FAIL로 끝나게 했다.
   CI에 게임 설정을 바꾼 상태로 통합 검사를 다시 실행하는 단계를 추가했다.
@@ -48,6 +59,24 @@
 - Godot AI: `addons/godot_ai/`를 통째로 바꾸고 두 클라이언트 설정을 함께 받는다(다른 MCP를 쓰는 게임은 건너뛴다).
   예전 버전을 쓰던 기기는 Editor Settings에 포트 8000이 남아 있으므로 Godot AI 독에서 HTTP 8642·WS 9500으로 바꾸고 서버를 다시 시작한다.
   독의 "Keep this project's clients up to date"는 꺼 둔다([연결 안내](../DEVELOPMENT.md#godot-mcp)).
+- 화면 방향: 게임의 `config/game.cfg`에 `orientation`이 있으면 그대로 유지된다. 키를 지웠던 게임은 기본값이 `portrait`로 바뀌므로 필요하면 `orientation`을 적는다.
+- `.gitignore`: 이름에 secret·credentials가 들어간 비밀 파일을 위 패턴 밖의 이름으로 두었다면 `git status`로 새로 잡히는 파일이 없는지 확인하고, 필요하면 게임 `.gitignore`에 추가한다.
+- `export_presets.cfg`에 `Web` preset이 추가된다. 게임 preset 파일을 직접 관리한다면 configure를 다시 실행해 diff를 확인한다.
+
+## 0.5.0 태그에 함께 들어간 변경 (2026-11-30)
+
+0.5.0 항목은 2026-11-10에 적었지만 `v0.5.0` 태그는 2026-11-30 커밋(`f4ba186`)에 달려 있어 아래 변경도 포함한다.
+이 항목은 기록 누락을 채운 것이며 새 태그는 없다. 다음 태그는 위 "다음 버전" 전체를 담는다.
+
+### 추가
+
+- Godot AI 4.4.2 편집기 MCP: `addons/godot_ai/`, 클라이언트 설정 `.mcp.json`(Claude Code)·`.codex/config.toml`(Codex),
+  HTTP 8000·WS 9500. 편집기 전용이며 내보내기에서 빠진다(연결 안내는 [개발 문서](../DEVELOPMENT.md#godot-mcp)).
+- `LICENSE`(MIT).
+
+### 파생 게임 업데이트 시 주의
+
+- 0.5.0 항목만 보고 업데이트한 게임에는 `addons/godot_ai/`와 두 클라이언트 설정이 빠졌을 수 있다. 이번 업데이트에서 4.6.2로 함께 받는다.
 
 ## 0.5.0 — 2026-11-10
 

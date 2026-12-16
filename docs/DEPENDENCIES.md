@@ -193,7 +193,7 @@ API와 후속 설치 절차는 [GAME_SERVICES.md](GAME_SERVICES.md)를 따른다
 
 ## Export toolchain 참고
 
-Godot 4.7 Android 공식 가이드는 **OpenJDK 17**, Android SDK Platform **35**, Build-Tools **35.0.1**, Platform-Tools **35.0.0 이상**, CMake **3.10.2.4988404**, NDK **r28b (28.1.13356709)**를 안내한다. SDK command-line tools는 공식 문서가 `latest`라고만 지정하므로 이 템플릿에서 정확한 revision은 **Unknown / 미고정**이며 실제 설치 후 기록해야 한다. Native plugin 도입 시 그 플러그인의 더 높은 compileSdk 요구를 별도로 조정한다. [Godot 4.7 Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
+Godot 4.7 Android 공식 가이드는 **OpenJDK 17**, Android SDK Platform **35**, Build-Tools **35.0.1**, Platform-Tools **35.0.0 이상**, CMake **3.10.2.4988404**, NDK **r28b (28.1.13356709)**를 안내한다. SDK command-line tools는 공식 문서가 `latest`라고만 지정하므로 이 템플릿에서 정확한 revision은 **Unknown / 미고정**이며 실제 설치 후 기록해야 한다. 다만 4.7.2 Android Gradle 템플릿(`config.gradle`)은 compile/target SDK **36**, Build-Tools **36.1.0**, NDK **29.0.14206865**를 쓰므로 Gradle 빌드용 설치 기준은 이 값으로 통일한다([Android 준비](DEVELOPMENT.md#android-준비)). Native plugin 도입 시 그 플러그인의 더 높은 compileSdk 요구를 별도로 조정한다. [Godot 4.7 Android export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html)
 
 iOS는 **macOS + Xcode + 엔진과 일치하는 export templates**가 필요하다. 공식 export 페이지는 특정 macOS/Xcode 최소 숫자를 고정하지 않는다. 따라서 이 문서에서 임의의 최소 버전을 만들지 않으며 검증 기기의 정확한 버전을 후속 기록한다. Team ID와 Bundle ID를 설정하고 Xcode에서 signing/provisioning을 완료해야 한다. [Godot 4.7 iOS export](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_ios.html)
 

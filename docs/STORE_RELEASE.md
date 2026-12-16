@@ -44,7 +44,7 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 
 | 요건 (2026-11-04 확인) | 템플릿 상태 |
 | --- | --- |
-| 신규 앱·업데이트 target API **36** 이상 (2025-08-31부터) | 4.7.2 Gradle 템플릿: compile/target 36, min 24 |
+| 신규 앱·업데이트 target API **36** 이상 (2026-08-31부터) | 4.7.2 Gradle 템플릿: compile/target 36, min 24 |
 | Play Billing Library **8.0.0 이상** (2026-08-31부터) | Billing 9.1.0 |
 | AAB 업로드, 64-bit | `Android Google Play` 프리셋: AAB, `arm64-v8a` |
 | 16 KB 메모리 페이지 지원 | AAR에 네이티브 `.so` 없음(엔진은 4.7.2 템플릿). 최종 AAB를 Play Console의 App bundle explorer로 확인 |

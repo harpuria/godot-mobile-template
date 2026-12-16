@@ -1,5 +1,5 @@
 ## 공개 config를 Godot 프로젝트 및 export preset에 동기화하는 개발 도구이다.
-## 개발용 Android/iOS preset과 스토어 배포 preset(Google Play AAB, ONE store APK)을 함께 관리한다.
+## 개발용 Android/iOS/Web preset과 스토어 배포 preset(Google Play AAB, ONE store APK)을 함께 관리한다.
 extends SceneTree
 
 const DEMO_SCENE := "res://demo/main.tscn"
@@ -19,6 +19,16 @@ const STORE_PRESETS := {
 	"Android ONE store": {"store": "onestore", "export_format": 0, "export_path": "build/android/game-onestore.apk"},
 }
 
+## 개발 전용 Web preset. 같은 Wi-Fi의 휴대폰 브라우저로 빠르게 플레이해 보는 용도이며 스토어 배포물이 아니다.
+const WEB_PRESET := "Web"
+const WEB_EXPORT_PATH := "build/web/index.html"
+## `[app] pixel_art`가 켜지면 바꾸는 프로젝트 설정과 켠 값·끈 값(Godot 기본값).
+const PIXEL_ART_SETTINGS := {
+	"rendering/textures/canvas_textures/default_texture_filter": [0, 1],
+	"rendering/2d/snap/snap_2d_transforms_to_pixel": [true, false],
+	"rendering/2d/snap/snap_2d_vertices_to_pixel": [true, false],
+}
+
 var _config := ConfigFile.new()
 
 func _initialize() -> void:
@@ -27,7 +37,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var orientations := {"landscape": 0, "portrait": 1, "sensor_landscape": 4, "sensor_portrait": 5, "sensor": 6}
-	var orientation := str(_config.get_value("app", "orientation", "sensor"))
+	var orientation := str(_config.get_value("app", "orientation", "portrait"))
 	if not orientations.has(orientation):
 		push_error("Invalid orientation: " + orientation)
 		quit(1)
@@ -57,12 +67,19 @@ func _initialize() -> void:
 	ProjectSettings.set_setting("application/config/name", _config.get_value("app", "name"))
 	ProjectSettings.set_setting("application/config/version", _config.get_value("app", "version"))
 	ProjectSettings.set_setting("display/window/handheld/orientation", orientations[orientation])
+	var pixel_art := bool(_config.get_value("app", "pixel_art", false))
+	for setting in PIXEL_ART_SETTINGS:
+		ProjectSettings.set_setting(setting, PIXEL_ART_SETTINGS[setting][0 if pixel_art else 1])
 	if ProjectSettings.save() != OK:
 		push_error("Cannot save project.godot")
 		quit(1)
 		return
 	_ensure_base(presets, managed["Android"], "Android", "build/android/mobile-template.apk")
 	_ensure_base(presets, managed["iOS"], "iOS", "build/ios/mobile-template.zip")
+	_ensure_base(presets, managed[WEB_PRESET], "Web", WEB_EXPORT_PATH)
+	# 스레드 없는 빌드는 COOP/COEP 헤더 없이 편집기의 로컬 서버로 열 수 있고, 휴대폰 GPU용 ETC2/ASTC 텍스처를 넣는다.
+	presets.set_value(managed[WEB_PRESET] + ".options", "variant/thread_support", false)
+	presets.set_value(managed[WEB_PRESET] + ".options", "vram_texture_compression/for_mobile", true)
 	for preset_name in STORE_PRESETS:
 		if not presets.has_section(managed[preset_name]):
 			_add_store(presets, preset_name, managed[preset_name], managed["Android"])
@@ -96,7 +113,7 @@ func _initialize() -> void:
 		push_error("Cannot save %s: %s" % [PRESETS_PATH, error_string(error)])
 		quit(1)
 		return
-	print("Configuration synchronized: %s, build %s" % [orientation, build_number])
+	print("Configuration synchronized: %s, build %s, pixel_art %s" % [orientation, build_number, pixel_art])
 	quit(0)
 
 ## 옵션이나 메타데이터를 제외한 preset.N 섹션을 반환한다.
@@ -109,13 +126,13 @@ func _preset_sections(presets: ConfigFile) -> Array[String]:
 
 ## 이름과 플랫폼이 일치하는 기존 섹션을 유지하고, 누락된 preset에만 빈 번호를 배정한다.
 func _managed_sections(presets: ConfigFile) -> Dictionary:
-	var names := ["Android", "iOS"] + STORE_PRESETS.keys()
+	var names := ["Android", "iOS"] + STORE_PRESETS.keys() + [WEB_PRESET]
 	var managed := {}
 	for section in _preset_sections(presets):
 		var preset_name := str(presets.get_value(section, "name", ""))
 		if preset_name not in names:
 			continue
-		var platform := "iOS" if preset_name == "iOS" else "Android"
+		var platform := preset_name if preset_name in ["iOS", WEB_PRESET] else "Android"
 		var is_probe := "probe" in str(presets.get_value(section, "custom_features", ""))
 		if managed.has(preset_name) or is_probe or presets.get_value(section, "platform", "") != platform:
 			push_error("Conflicting export preset '%s' in [%s]. Expected one non-probe %s preset." % [preset_name, section, platform])
@@ -131,7 +148,7 @@ func _managed_sections(presets: ConfigFile) -> Dictionary:
 		index += 1
 	return managed
 
-## 개발용 기본 preset의 이름·경로·필터를 고정한다. signing·Gradle 선택은 유지한다.
+## 개발용 기본 preset(Android·iOS·Web)의 이름·경로·필터를 고정한다. signing·Gradle 선택은 유지한다.
 func _ensure_base(presets: ConfigFile, section: String, platform: String, path: String) -> void:
 	presets.set_value(section, "name", platform)
 	presets.set_value(section, "platform", platform)

@@ -1,5 +1,14 @@
 # Validation
 
+## 문서 정정·픽셀 아트·세로 기본값·Web preset — 2026-12-16 Agent 확인
+
+Linux cloud container에서 확인했다. Godot 4.7.2 실행 결과는 PR의 GitHub CI를 기준으로 한다.
+
+- **Android 표:** Godot `4.7.2-stable` 소스의 `platform/android/java/app/config.gradle`(compileSdk·targetSdk 36, Build-Tools 36.1.0, NDK 29.0.14206865)와 godot-docs 4.7 원문(Platform 35·Build-Tools 35.0.1·NDK r28b 최소 요구)을 대조해 Gradle 값으로 통일했다.
+- **버전 표기 검사:** `tools/check_docs.py`가 현재 표기에서 0건, README의 Godot 표기를 일부러 바꾼 사본에서 1건을 보고하고 종료 코드 1로 끝나는 것을 확인했다.
+- **configure:** 픽셀 아트 켜기·되돌리기와 `Web` preset 생성은 `tests/test_configure.py`에 검사를 추가했고 CI가 실제 Godot으로 실행한다.
+- **미확인:** Web export 실행과 휴대폰 브라우저 접속(편집기 HTTP Host 설정 절차 포함), 세로 고정의 실기기 동작, 픽셀 아트 설정을 켠 화면.
+
 ## 데모 폴더 이동·Godot AI 4.6.2·새 게임 스크립트 — 2026-12-16 Agent 확인
 
 Linux cloud container에서 확인했다. 이 세션에서는 Godot을 직접 실행하지 않았고, Godot 4.7.2 실행 결과는 PR의 GitHub CI(공식 Linux 빌드, SHA-256 검증)를 기준으로 한다.

@@ -1,8 +1,10 @@
 # Android 네이티브 연동 — 2026-10-21
 
+> 지난 계획 기록이다. 현재 구조는 [CODEBASE_MAP](../../CODEBASE_MAP.md), 변경 내역은 [CHANGELOG](../CHANGELOG.md)를 본다.
+
 ## 범위와 상태
 
-완료. Godot 4.7.2를 유지하고 아래 세 작업을 반영했다. 실제 결과와 남은 게임별 검증은 [VALIDATION.md](VALIDATION.md)를 따른다.
+완료. Godot 4.7.2를 유지하고 아래 세 작업을 반영했다. 실제 결과와 남은 게임별 검증은 [VALIDATION.md](../VALIDATION.md)를 따른다.
 기본 Mock 설정과 미검증 네이티브 gate는 유지한다. 실제 스토어/계정 기능은 콘솔 설정과 기기 검증 결과를 구분해 기록한다.
 
 1. GPGS: 기존 v3.4.0 AAR를 유지하고 games-v2 22.1.0, Gson 2.14.0으로 갱신한다.
