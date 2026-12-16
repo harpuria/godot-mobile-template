@@ -134,7 +134,7 @@ GODOT_AI_ALLOW_HEADLESS=1 GODOT_AI_DISABLE_TELEMETRY=true godot --headless --edi
 1. 프로젝트를 복사하고 `config/game.cfg`의 이름, 버전, `build_number`, 패키지/번들 ID, 화면 방향을 바꾼다.
 2. [examples/game_skeleton](../examples/game_skeleton/README.md)을 `game/`에 복사하거나 `game/main.tscn`을 직접 만들어 `app/main_scene`에 지정한다.
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
-4. `tools/configure.gd`를 실행해 설정을 반영한다.
+4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
 5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
 6. 게임 장면에서는 공개 API만 사용한다. 데모 장면과 `assets/demo`는 통합 검사가 쓰므로 지우지 않는다(배포 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.

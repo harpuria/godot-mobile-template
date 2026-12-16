@@ -8,6 +8,11 @@ const BASE_EXCLUDE := "tests/*,game/tests/*,tools/*,docs/*,examples/*,native/*,a
 ## 게임 main_scene이 데모가 아니면 배포 preset에서 데모·진단 장면과 음원을 제외한다.
 const RELEASE_EXCLUDE := "scenes/main.tscn,scenes/demo.gd,scenes/transition_demo.*,scenes/android_services_probe.*,scenes/android_game_services_probe.*,assets/demo/*"
 const INCLUDE := "config/game.cfg,config/products.json"
+const PRODUCTS_PATH := "res://config/products.json"
+## 결제 상품 ID의 로컬 override 원본. Android exporter와 같은 순서(game.cfg → 이 파일)로 읽는다.
+const LOCAL_ANDROID_CONFIG := "res://config/android.local.cfg"
+## 템플릿이 넣어 둔 임시 ID의 접두어. 게임 장면을 쓰는 설정에서는 배포 ID로 허용하지 않는다.
+const PLACEHOLDER_DOMAIN := "com.example"
 ## 스토어 preset 이름 → 배포 설정. 이름이 preset 식별자이므로 바꾸지 않는다.
 const STORE_PRESETS := {
 	"Android Google Play": {"store": "google_play", "export_format": 1, "export_path": "build/android/game-google-play.aab"},
@@ -32,6 +37,13 @@ func _initialize() -> void:
 		push_error("app/build_number must be a positive integer")
 		quit(1)
 		return
+	var main_scene := str(_config.get_value("app", "main_scene", DEMO_SCENE))
+	if main_scene != DEMO_SCENE:
+		var placeholders := _placeholder_ids()
+		if not placeholders.is_empty():
+			push_error("Template placeholder IDs (%s) remain while main_scene is a game scene. Replace them with the game's own IDs before export: %s" % [PLACEHOLDER_DOMAIN, ", ".join(placeholders)])
+			quit(1)
+			return
 	var presets := ConfigFile.new()
 	var error := presets.load(PRESETS_PATH)
 	if error != OK and error != ERR_FILE_NOT_FOUND:
@@ -55,7 +67,6 @@ func _initialize() -> void:
 		if not presets.has_section(managed[preset_name]):
 			_add_store(presets, preset_name, managed[preset_name], managed["Android"])
 	var release_exclude := BASE_EXCLUDE
-	var main_scene := str(_config.get_value("app", "main_scene", DEMO_SCENE))
 	if main_scene != DEMO_SCENE:
 		release_exclude += "," + RELEASE_EXCLUDE
 	else:
@@ -161,3 +172,40 @@ func _apply_store(presets: ConfigFile, section: String, store: Dictionary, exclu
 
 func _feature(feature: String) -> bool:
 	return bool(_config.get_value("features", feature + "_enabled", false))
+
+## 게임 설정에 남은 템플릿 임시 ID를 `위치=값` 목록으로 반환한다. 패키지·번들 ID는 항상 보고,
+## 상품 ID는 결제를 켠 경우에만 실제로 쓰일 값(로컬 override 우선, 없으면 products.json)을 본다.
+func _placeholder_ids() -> Array[String]:
+	var found: Array[String] = []
+	for key in ["android_package", "ios_bundle"]:
+		var value := str(_config.get_value("app", key, ""))
+		if _is_placeholder(value):
+			found.append("app/%s=%s" % [key, value])
+	if not _feature("iap") or not FileAccess.file_exists(PRODUCTS_PATH):
+		return found
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PRODUCTS_PATH))
+	if not parsed is Dictionary:
+		found.append("config/products.json is not a JSON object")
+		return found
+	var overrides := {"android": _billing_override("android_product_ids"), "onestore": _billing_override("onestore_product_ids")}
+	for logical_id in parsed:
+		var product: Variant = parsed[logical_id]
+		if not product is Dictionary:
+			continue
+		for store in ["android", "onestore", "ios"]:
+			var override: Dictionary = overrides.get(store, {})
+			var value := str(override.get(logical_id, product.get(store, "")))
+			if _is_placeholder(value):
+				found.append("%s.%s=%s" % [logical_id, store, value])
+	return found
+
+## `[billing]`의 상품 ID override를 읽는다. 로컬 파일에 키가 있으면 game.cfg 값을 통째로 대체한다.
+func _billing_override(key: String) -> Dictionary:
+	var result: Variant = _config.get_value("billing", key, {})
+	var local := ConfigFile.new()
+	if local.load(LOCAL_ANDROID_CONFIG) == OK and local.has_section_key("billing", key):
+		result = local.get_value("billing", key)
+	return result if result is Dictionary else {}
+
+func _is_placeholder(value: String) -> bool:
+	return value == PLACEHOLDER_DOMAIN or value.begins_with(PLACEHOLDER_DOMAIN + ".")

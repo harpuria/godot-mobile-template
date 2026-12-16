@@ -52,6 +52,26 @@ jobs:
             if grep -E "SCRIPT ERROR|Parse Error|FAIL:" "$log"; then exit 1; fi
           done
 
+      - name: Template checks ignore game config
+        # 게임이 기능·상품·업적·서비스 mode를 바꾼 상태에서도 템플릿 검사가 수정 없이 통과하는지 확인한다.
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          cfg = pathlib.Path("config/game.cfg")
+          text = cfg.read_text().replace("ads_enabled=true", "ads_enabled=false").replace('mode="mock"', 'mode="native"')
+          text = re.sub(r"(?m)^leaderboard_ids=.*$", "leaderboard_ids={}", text)
+          text = re.sub(r"(?m)^achievement_ids=.*$", 'achievement_ids={"FIRST_CLEAR": {"android": "", "ios": ""}}', text)
+          cfg.write_text(text)
+          pathlib.Path("config/products.json").write_text(json.dumps(
+              {"NO_ADS": {"type": "non_consumable", "android": "com.mystudio.game.no_ads", "ios": "com.mystudio.game.noads"}}))
+          PY
+          git diff --stat config/
+          "$GODOT" --headless --path . --scene res://tests/integration.tscn 2>&1 | tee integration-game-config.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -E "^INTEGRATION.*, 0 failures$" integration-game-config.log
+          if grep -E "SCRIPT ERROR|Parse Error|FAIL:" integration-game-config.log; then exit 1; fi
+          git checkout -- config/
+
       - name: Game skeleton example
         run: |
           "$GODOT" --headless --path . --scene res://examples/game_skeleton/tests/game_tests.tscn 2>&1 | tee game-tests.log

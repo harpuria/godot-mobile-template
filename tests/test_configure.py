@@ -1,5 +1,6 @@
-"""임시 프로젝트에서 실제 Godot CLI로 configure의 파일 보존과 최초 생성을 검사한다."""
+"""임시 프로젝트에서 실제 Godot CLI로 configure의 파일 보존, 최초 생성과 임시 ID 차단을 검사한다."""
 import configparser
+import json
 import os
 from pathlib import Path
 import shutil
@@ -19,9 +20,41 @@ class ConfigureTests(unittest.TestCase):
         self.project = self.root / "project.godot"
         self.presets = self.root / "export_presets.cfg"
         self.project.write_text('config_version=5\n[application]\nconfig/name="Before sync"\n')
-        for path in ("config/game.cfg", "tools/configure.gd"):
-            (self.root / path).parent.mkdir()
+        for path in ("config/game.cfg", "config/products.json", "tools/configure.gd"):
+            (self.root / path).parent.mkdir(exist_ok=True)
             shutil.copyfile(ROOT / path, self.root / path)
+        self.game_cfg = self.root / "config/game.cfg"
+        self.products = self.root / "config/products.json"
+
+    def set_game_values(self, **values):
+        """config/game.cfg의 `key=value` 줄을 바꾼다. 값은 Godot ConfigFile 문법 그대로 넘긴다."""
+        text = self.game_cfg.read_text()
+        for key, value in values.items():
+            prefix = key + "="
+            lines = [line for line in text.splitlines() if line.startswith(prefix)]
+            self.assertEqual(len(lines), 1, key)
+            text = text.replace(lines[0], prefix + value)
+        self.game_cfg.write_text(text)
+
+    def use_game_scene(self, package='"com.mystudio.testgame"'):
+        self.set_game_values(main_scene='"res://game/main.tscn"', android_package=package, ios_bundle=package)
+
+    def replace_product_ids(self):
+        catalog = json.loads(self.products.read_text())
+        for logical_id, product in catalog.items():
+            product["android"] = "com.mystudio.testgame." + logical_id.lower()
+            product["ios"] = "com.mystudio.testgame." + logical_id.lower()
+        self.products.write_text(json.dumps(catalog))
+
+    def assert_rejected_without_writes(self, *expected):
+        project_before = self.project.read_bytes()
+        result = self.configure()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        for text in expected:
+            self.assertIn(text, result.stderr)
+        self.assertEqual(self.project.read_bytes(), project_before)
+        self.assertFalse(self.presets.exists())
+        return result
 
     def configure(self):
         return subprocess.run(
@@ -101,6 +134,46 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("Conflicting export preset 'Android'", result.stderr)
         self.assertEqual(self.presets.read_bytes(), original)
         self.assertEqual(self.project.read_bytes(), project)
+
+
+    def test_game_scene_rejects_placeholder_package_and_bundle(self):
+        self.set_game_values(main_scene='"res://game/main.tscn"')
+        self.assert_rejected_without_writes(
+            "app/android_package=com.example.mobiletemplate", "app/ios_bundle=com.example.mobiletemplate")
+
+    def test_game_scene_rejects_placeholder_product_ids(self):
+        self.use_game_scene()
+        result = self.assert_rejected_without_writes(
+            "REMOVE_ADS.android=com.example.game.remove_ads", "PREMIUM.ios=com.example.game.premium")
+        self.assertNotIn("app/android_package", result.stderr)
+
+    def test_local_product_override_counts_and_other_stores_are_still_checked(self):
+        self.use_game_scene()
+        catalog = json.loads(self.products.read_text())
+        overrides = ", ".join(f'"{key}": "com.mystudio.testgame.{key.lower()}"' for key in catalog)
+        (self.root / "config/android.local.cfg").write_text(f"[billing]\nandroid_product_ids={{{overrides}}}\n")
+        result = self.assert_rejected_without_writes("REMOVE_ADS.ios=com.example.game.removeads")
+        self.assertNotIn(".android=", result.stderr)
+
+    def test_game_scene_with_own_ids_is_configured(self):
+        self.use_game_scene()
+        self.replace_product_ids()
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.presets)
+        self.assertEqual(config["preset.0.options"]["package/unique_name"], '"com.mystudio.testgame"')
+
+    def test_disabled_billing_ignores_example_products(self):
+        self.use_game_scene()
+        self.set_game_values(iap_enabled="false")
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_demo_scene_keeps_example_ids(self):
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("main_scene is the template demo", result.stdout)
 
 
 if __name__ == "__main__":

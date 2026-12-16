@@ -30,7 +30,7 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 
 ## 공통 출시 점검
 
-- [ ] `app/name`, `version`, `build_number`, `android_package`, `ios_bundle`이 게임 값이고 `com.example.*`가 없다.
+- [ ] `app/name`, `version`, `build_number`, `android_package`, `ios_bundle`이 게임 값이고 `com.example.*`가 없다. `main_scene`이 게임 장면이면 `tools/configure.gd`가 남은 `com.example` 패키지·번들·상품 ID를 오류로 막는다.
 - [ ] `services/mode="native"`이며 사용할 기능의 `android_mode`·`android_native_verified`를 로컬 설정에서 켰다.
 - [ ] `transaction_received` → 검증·지급 기록 저장 → `finish_purchase()` 흐름을 구현했다([purchase_ledger 예제](../examples/purchase_ledger/README.md)).
 - [ ] 게임 시작 시 `App.billing.get_unfinished_transactions()`도 같은 경로로 처리한다(신호 연결 전 도착 거래 대응).
