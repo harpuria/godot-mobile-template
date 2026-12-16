@@ -29,8 +29,11 @@ grep -rl 'res://examples/game_skeleton' game | xargs perl -pi -e 's#res://exampl
 `.uid` 파일은 복사하지 않는다. 같은 UID가 두 곳에 있으면 Godot가 충돌을 경고하며, 다음 import 시 새 UID가 자동으로 만들어진다.
 
 `config/game.cfg`의 `[app]`을 아래처럼 바꾸고 `tools/configure.gd`를 실행한다.
+패키지·번들 ID가 `com.example`로 시작하면 configure가 오류로 끝나므로 게임 ID로 함께 바꾼다. 결제를 켜 두었다면 `config/products.json`의 예제 상품 ID도 바꾸거나 `[features] iap_enabled=false`로 끈다.
 
 ```ini
+android_package="com.mystudio.mygame"
+ios_bundle="com.mystudio.mygame"
 main_scene="res://game/title.tscn"
 init_script="res://game/game_init.gd"
 ```

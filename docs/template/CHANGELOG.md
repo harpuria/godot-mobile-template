@@ -4,6 +4,32 @@
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
 
+## 다음 버전 (미배포)
+
+버전 번호와 날짜는 태그를 달 때 정한다.
+
+### 변경
+
+- 템플릿 통합 검사(`tests/integration.tscn`)가 게임의 `config/` 대신 `tests/fixtures/game.cfg`·`tests/fixtures/products.json`을 읽는다.
+  게임이 기능 플래그·상품·업적 ID·서비스 mode를 바꿔도 템플릿 검사를 고치지 않고 통과해야 한다.
+- `GameConfig.load_config(config_path, products_path, apply_build_overrides)`: 설정·상품 카탈로그를 다시 읽는 공개 함수. 시작 시 읽기도 이 함수를 쓴다.
+  `config/products.json`이 있는데 JSON 객체가 아니면 이제 오류를 출력한다(이전에는 조용히 빈 카탈로그).
+- `tools/configure.gd`: `main_scene`이 데모가 아닐 때 `android_package`·`ios_bundle`, 그리고 결제를 켠 경우 실제로 쓰일 상품 ID
+  (`[billing] *_product_ids` override와 `config/android.local.cfg` 반영)가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
+
+### 수정
+
+- 테스트: 게임 설정이 바뀌면 통합 검사가 FAIL을 낸 뒤 끝나지 않았다(재현: `ads_enabled=false`, 상품 `NO_ADS` 하나).
+  검사 전용 설정 분리와 함께 전체 실행 120초, 장면 전환 대기 5초 상한을 두어 넘으면 FAIL로 끝나게 했다.
+  CI에 게임 설정을 바꾼 상태로 통합 검사를 다시 실행하는 단계를 추가했다.
+
+### 파생 게임 업데이트 시 주의
+
+- `main_scene`이 게임 장면인데 패키지·번들·상품 ID가 `com.example.*`이면 configure와 CI의 설정 동기화 단계가 실패한다.
+  게임 ID로 바꾸거나, 결제를 쓰지 않으면 `iap_enabled=false`로 끈다. Android 상품 ID를 `config/android.local.cfg`에만 두었다면
+  CI에는 그 파일이 없으므로 `config/products.json`이나 `config/game.cfg`의 `[billing] android_product_ids`에도 실제 ID를 둔다.
+- 게임이 통합 검사를 맞추려고 `tests/integration.gd`나 `tests/android_services_checks.gd`를 고쳤다면 그 수정을 되돌리고 새 파일을 받는다.
+
 ## 0.5.0 — 2026-11-10
 
 ### 추가

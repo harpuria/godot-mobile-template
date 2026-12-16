@@ -36,6 +36,8 @@
 - Mock purchases must never succeed in release builds.
 - For native changes, read `docs/DEPENDENCIES.md` and perform Android/iOS export and device checks before claiming Verified.
 - Run the affected integration scenarios in `tests/integration.tscn`; `--disabled` and `--native` cover unavailable initialization paths.
+- Template checks (`tests/integration.tscn`) read `tests/fixtures/game.cfg` and `tests/fixtures/products.json`, not `config/`. They must pass unchanged whatever the game sets in `config/` (features, products, achievement IDs, services mode). Do not edit `tests/` or `services/` to make them pass after a game config change; a failure there means a template or game code problem.
+- `tools/configure.gd` exits with code 1 while `main_scene` is a game scene and the package, bundle or in-use product IDs still start with `com.example`. Replace the IDs; do not bypass the check.
 - Record actual validation and remaining limits of template features in `docs/template/VALIDATION.md`; a derived game records its own validation in its game documents. Do not claim device verification from Desktop tests.
 - Keep production IDs, signing material and secrets outside Git.
 

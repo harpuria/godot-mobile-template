@@ -1,10 +1,20 @@
 ## 실제 SceneTree에서 저장, 서비스 결과, lifecycle 및 장면 전환을 검증한다.
+## 게임의 config/ 대신 tests/fixtures의 검사 전용 설정을 쓰므로 게임이 기능·상품을 바꿔도 수정 없이 통과해야 한다.
 extends Node
+
+const FIXTURE_CONFIG := "res://tests/fixtures/game.cfg"
+const FIXTURE_PRODUCTS := "res://tests/fixtures/products.json"
+## 전체 검사의 상한 시간. 신호가 오지 않거나 스크립트 오류로 흐름이 끊겨도 이 시간 안에 FAIL로 끝난다.
+const TIME_LIMIT_SECONDS := 120.0
+## 장면 전환처럼 신호를 기다리는 한 단계의 상한 시간.
+const SIGNAL_TIMEOUT_SECONDS := 5.0
 
 var failures := 0
 var checks := 0
 var results: Array = []
 var test_dir := ""
+var mode := ""
+var finished := false
 
 func _ready() -> void:
 	# 장면 교체 중에도 검증 실행기를 유지한다.
@@ -21,13 +31,19 @@ func check(condition: bool, message: String) -> void:
 		print("PASS: " + message)
 
 func _run() -> void:
+	if "--disabled" in OS.get_cmdline_user_args():
+		mode = "disabled"
+	elif "--native" in OS.get_cmdline_user_args():
+		mode = "native"
+	get_tree().create_timer(TIME_LIMIT_SECONDS).timeout.connect(_on_time_limit)
+	check(GameConfig.load_config(FIXTURE_CONFIG, FIXTURE_PRODUCTS, false) == OK, "Template checks use fixture config")
 	test_dir = OS.get_environment("TMPDIR").path_join("godot-mobile-test-%s" % Time.get_ticks_usec())
 	if test_dir.is_empty() or not test_dir.is_absolute_path():
 		test_dir = "/tmp/godot-mobile-test-%s" % Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(test_dir)
 	SaveManager.storage_path = test_dir.path_join("save.json")
 	Settings.storage_path = test_dir.path_join("settings.cfg")
-	if "--disabled" in OS.get_cmdline_user_args() or "--native" in OS.get_cmdline_user_args():
+	if not mode.is_empty():
 		_check_unavailable_initialization()
 		return
 	_check_game_init_hook()
@@ -208,11 +224,11 @@ func _run() -> void:
 	check(SceneManager.change_scene("res://missing.tscn") == ERR_FILE_NOT_FOUND, "Missing scene rejected")
 	check(SceneManager.change_scene("res://scenes/transition_demo.tscn") == OK, "Transition accepted")
 	check(SceneManager.change_scene("res://scenes/main.tscn") == ERR_BUSY, "Duplicate transition rejected")
-	await SceneManager.transition_completed
-	check(get_tree().current_scene.name == "TransitionDemo", "Scene transition completed")
+	var transitioned: bool = await _wait_transition()
+	check(transitioned and get_tree().current_scene.name == "TransitionDemo", "Scene transition completed")
 	SceneManager.change_scene("res://scenes/main.tscn", false)
-	await SceneManager.transition_completed
-	check(get_tree().current_scene.name == "Demo", "Demo instantiated")
+	transitioned = await _wait_transition()
+	check(transitioned and get_tree().current_scene.name == "Demo", "Demo instantiated")
 	# 실제 데모 버튼의 Callable을 실행해 UI 배선을 함께 검사한다.
 	var demo := get_tree().current_scene
 	for text in ["Save Test", "Load Test", "Play SFX", "Play UI Sound", "Play BGM", "Stop BGM"]:
@@ -244,8 +260,34 @@ func _run() -> void:
 	for entry in DirAccess.get_files_at(test_dir):
 		DirAccess.remove_absolute(test_dir.path_join(entry))
 	DirAccess.remove_absolute(test_dir)
-	print("INTEGRATION: %s checks, %s failures" % [checks, failures])
+	_finish()
+
+## 요약을 한 번만 출력하고 실패 수에 맞는 종료 코드로 끝낸다.
+func _finish() -> void:
+	if finished:
+		return
+	finished = true
+	var label := "INTEGRATION" if mode.is_empty() else "INTEGRATION " + mode
+	print("%s: %s checks, %s failures" % [label, checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
+
+## 상한 시간이 지나도 끝나지 않으면 남은 흐름을 기다리지 않고 FAIL로 끝낸다.
+func _on_time_limit() -> void:
+	if finished:
+		return
+	check(false, "Integration finished within %d seconds" % int(TIME_LIMIT_SECONDS))
+	_finish()
+
+## 장면 전환 완료 신호를 최대 SIGNAL_TIMEOUT_SECONDS초 기다린다. 오지 않으면 false를 반환한다.
+func _wait_transition() -> bool:
+	var state := {"done": false}
+	var on_completed := func(_path: String) -> void: state.done = true
+	SceneManager.transition_completed.connect(on_completed)
+	var deadline := Time.get_ticks_msec() + int(SIGNAL_TIMEOUT_SECONDS * 1000.0)
+	while not state.done and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	SceneManager.transition_completed.disconnect(on_completed)
+	return state.done
 
 ## 원본이 사라진 슬롯에서 백업을 읽을 수 있을 때만 복구하고, 실패 시 다음 저장도 막는지 검사한다.
 func _check_backup_only_slot() -> void:
@@ -287,7 +329,7 @@ func _check_game_init_hook() -> void:
 
 ## 플래그가 모두 꺼지거나 native SDK가 없는 별도 초기화 경로를 검증한다.
 func _check_unavailable_initialization() -> void:
-	var disabled := "--disabled" in OS.get_cmdline_user_args()
+	var disabled := mode == "disabled"
 	if disabled:
 		for feature in ["ads", "iap", "analytics", "privacy", "review", "game_services"]:
 			GameConfig.config.set_value("features", feature + "_enabled", false)
@@ -319,8 +361,7 @@ func _check_unavailable_initialization() -> void:
 	check(results.back() == ("disabled" if disabled else "unavailable"), "Game services achievement unavailable")
 	check(not App.game_services.is_authenticated(), "No fake game services authentication")
 	DirAccess.remove_absolute(test_dir)
-	print("INTEGRATION %s: %s checks, %s failures" % ["disabled" if disabled else "native", checks, failures])
-	get_tree().quit(0 if failures == 0 else 1)
+	_finish()
 
 ## 저장 복구 팝업의 재시도·확인 후 초기화 흐름과 bootstrap 연결을 검증한다. load 실패 상태에서 호출한다.
 func _check_save_recovery_popup() -> void:

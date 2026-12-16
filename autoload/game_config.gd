@@ -3,16 +3,41 @@ extends Node
 
 const ENGINE_VERSION = "4.7.2"
 const TEMPLATE_VERSION = "0.5.0"
+const CONFIG_PATH := "res://config/game.cfg"
+const PRODUCTS_PATH := "res://config/products.json"
 var config := ConfigFile.new()
 var products: Dictionary = {}
 ## 테스트 전용 스토어 지정. 비어 있으면 플랫폼과 export feature로 판단한다.
 var store_override := ""
 
 func _ready() -> void:
-	var error := config.load("res://config/game.cfg")
+	load_config(CONFIG_PATH, PRODUCTS_PATH)
+
+## 공개 설정과 상품 카탈로그를 읽어 현재 값을 교체한다. 읽지 못한 값은 비운 채 첫 오류 코드를 반환한다.
+## 템플릿 검사는 tests/fixtures 경로와 `apply_build_overrides=false`로 호출해 게임 설정·로컬 build 설정과 분리한다.
+func load_config(config_path: String, products_path: String, apply_build_overrides: bool = true) -> Error:
+	config = ConfigFile.new()
+	products = {}
+	store_override = ""
+	var error := config.load(config_path)
 	if error != OK:
-		push_error("Configuration load failed: %s" % error)
-	# Android exporter가 허용한 게임 서비스 로컬 설정만 빌드에 주입한다.
+		push_error("Configuration load failed: %s (%s)" % [config_path, error_string(error)])
+	if apply_build_overrides:
+		_apply_build_overrides()
+	# 상품 파일이 없으면 빈 카탈로그로 둔다. 있는데 JSON 객체가 아니면 오류로 알린다.
+	if not FileAccess.file_exists(products_path):
+		return error
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(products_path))
+	if parsed is Dictionary:
+		products = parsed
+	else:
+		push_error("Product catalog load failed: " + products_path)
+		if error == OK:
+			error = ERR_PARSE_ERROR
+	return error
+
+## Android exporter가 만든 로컬 build 설정 중 허용한 키만 공개 설정 위에 덮어쓴다.
+func _apply_build_overrides() -> void:
 	var build_config := ConfigFile.new()
 	if build_config.load("res://config/game_services.build.cfg") == OK and build_config.has_section("game_services"):
 		for key in build_config.get_section_keys("game_services"):
@@ -29,9 +54,6 @@ func _ready() -> void:
 			for key in allowed[section]:
 				if android_config.has_section_key(section, key):
 					config.set_value(section, key, android_config.get_value(section, key))
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/products.json"))
-	if parsed is Dictionary:
-		products = parsed
 
 ## 설정 키가 없으면 호출자가 지정한 기본값을 반환한다.
 func value(section: String, key: String, fallback: Variant = null) -> Variant:
