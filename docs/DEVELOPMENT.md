@@ -8,7 +8,7 @@
 `game/`에 게임 로직만 얹어 여러 모바일 게임을 빠르게 시작하는 공통 템플릿이다.
 광고·결제 SDK는 게임에서 직접 호출하지 않고 Service → 어댑터 계층으로 분리한다. 장르별 시스템, DI 프레임워크, 범용 EventBus는 넣지 않는다.
 
-**현재 상태 (0.5.0):**
+**현재 상태 (0.6.0):**
 - **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB)·ONE store(APK) 배포 프리셋, 시작 시 미완료 구매 동기화, ONE store 결제 플러그인 소스.
 - **미검증·미지원:** Play Console 실제 상품·계정 기능, ONE store 실기기 결제, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
@@ -25,17 +25,17 @@
 | --- | --- | ---: | --- | --- | --- |
 | 엔진 | Godot Engine | 4.7.2 | 전체 | 기준 버전 | 고정 |
 | 언어 | GDScript | 4.7.2 내장 | 전체 | 엔진 내장 | 고정 |
-| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.5.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
+| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.6.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
 | 게임 서비스 | Godot Play Game Services | v3.4.0 | Android | Debug·Release 로딩 통과, 계정 미검증 | 내장, Gradle 옵션 포함 |
 | 결제 | GodotGooglePlayBilling | 3.3.0 | Android | JNI·조회 확인, 실제 구매 미검증 | 내장, Gradle 옵션 포함 |
 | 결제 | GodotOneStoreIap (소스) + ONE store IAP SDK | 21.04.00 | Android (ONE store) | 컴파일·가짜 SDK 계약만 확인 | 소스 포함, 로컬 빌드 |
 | 광고 / 동의 | Poing AdMob | 5.1.0 | Android | UMP 갱신·샘플 광고 기기 확인 | 내장, Gradle 옵션 포함 |
-| 분석 / 리뷰 | 자체 Mock | 0.5.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
+| 분석 / 리뷰 | 자체 Mock | 0.6.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
 | iOS 네이티브 | 바이너리 없음 | N/A | iOS | 미검증 | 없음 |
 
 Godot Engine은 **MIT** 라이선스다([저장소](https://github.com/godotengine/godot), [4.7.2 내려받기](https://godotengine.org/download/archive/4.7.2-stable/), [라이선스 고지](https://godotengine.org/license/)). 4.7.2 Standard와 같은 버전의 export templates를 함께 설치하며, 배포 시 엔진의 제3자 라이선스 고지를 보존해야 한다. 데모 WAV는 자체 생성한 단순 사인파다.
 
-정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v050)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
+정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v060)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
 
 ## 아키텍처
 
@@ -103,7 +103,7 @@ python3 tools/check_docs.py
 ```
 
 통합 검사는 임시 폴더에 따로 저장하므로 `user://save.json`을 건드리지 않는다.
-모든 결과가 `PASS`, 최종 요약이 `failures=0`이며 `SCRIPT ERROR`·`Parse Error`가 없는지 확인한다. `.github/workflows/ci.yml`이 push·PR마다 공식 Godot 4.7.2 Linux 빌드(SHA-256 검증)로 위 명령과 `configure.gd` 동기화 결과를 검사한다.
+모든 결과가 `PASS`, 최종 요약(`INTEGRATION: …`, `GAME TESTS: …`)이 `0 failures`로 끝나며 `SCRIPT ERROR`·`Parse Error`가 없는지 확인한다. `.github/workflows/ci.yml`이 push·PR마다 공식 Godot 4.7.2 Linux 빌드(SHA-256 검증)로 위 명령과 `configure.gd` 동기화 결과를 검사한다.
 
 ## Godot MCP
 
@@ -142,7 +142,7 @@ GODOT_AI_ALLOW_HEADLESS=1 GODOT_AI_DISABLE_TELEMETRY=true godot --headless --edi
 tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
 ```
 
-`godot`이 PATH에 없으면 `GODOT` 환경변수를 먼저 찾고, 없으면 macOS 기본 경로(`/Applications/Godot.app/Contents/MacOS/Godot`)를 쓴다. `game/`에 이미 게임 파일이 있으면 아무것도 바꾸지 않고 멈춘다. 직접 구성할 때의 단계는 아래와 같다.
+Godot은 `GODOT` 환경변수, PATH의 `godot`, macOS 기본 경로(`/Applications/Godot.app/Contents/MacOS/Godot`) 순서로 찾으며 4.7.2가 아니면 아무것도 바꾸지 않고 멈춘다. 패키지 ID는 Android 패키지와 iOS 번들 ID에 함께 쓰므로 영문 소문자·숫자와 점만 쓴다(`_`, `-` 불가). `game/`에 이미 게임 파일이 있으면 아무것도 바꾸지 않고 멈춘다. import와 게임 검사 출력은 임시 로그 폴더에 남고, 실패하면 그 내용과 경로를 보여 준다. 시작 장면은 `game/title.tscn`(타이틀 화면)이다. 직접 구성할 때의 단계는 아래와 같다.
 
 1. 프로젝트를 복사하고 `config/game.cfg`의 이름, 버전, `build_number`, 패키지/번들 ID, 화면 방향을 바꾼다.
 2. [examples/game_skeleton](../examples/game_skeleton/README.md)을 `game/`에 복사하거나 `game/main.tscn`을 직접 만들어 `app/main_scene`에 지정한다.
@@ -185,14 +185,14 @@ func _on_purchase(product_id: String, transaction: Dictionary) -> void:
 | `products.json` | 논리 ID → `type`, `android`, `onestore`, `ios` |
 
 운영 ID와 공개 키는 Git에서 제외되는 `config/android.local.cfg`, `config/game_services.local.cfg`에 둔다. 내보내기 시 허용된 키만 빌드에 주입한다.
-`orientation`은 `portrait`(기본값, 세로 고정), `landscape`, `sensor`, `sensor_portrait`, `sensor_landscape` 중 하나를 쓴다.
+`orientation`은 `portrait`(기본값, 세로 고정), `landscape`, `sensor`, `sensor_portrait`, `sensor_landscape` 중 하나를 쓴다. 가로 고정(`landscape`·`sensor_landscape`)이면 configure가 기본 화면(720×1280)과 데스크톱 창(450×800)의 가로·세로 값을 바꿔 1280×720·800×450으로 맞추고, 세로 고정으로 돌아가면 다시 바꾼다. 값 자체는 유지하므로 게임이 정한 해상도는 그대로다. `sensor`는 크기를 바꾸지 않는다.
 `pixel_art=true`면 configure가 캔버스 텍스처 필터를 Nearest로, 2D 변환·정점 스냅을 켜서 픽셀 아트가 흐려지지 않게 한다. `false`(기본값)로 되돌리고 다시 실행하면 Godot 기본값으로 돌아간다.
 
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 ```
 
-- 이름·버전·화면 방향·픽셀 아트 설정을 `project.godot`에, 패키지/번들 ID·버전·`build_number`를 모든 Android·iOS 프리셋에 반영한다.
+- 이름·버전·화면 방향(가로·세로 고정이면 화면 크기 포함)·픽셀 아트 설정을 `project.godot`에, 패키지/번들 ID·버전·`build_number`를 모든 Android·iOS 프리셋에 반영한다.
 - `Android Google Play`(AAB)·`Android ONE store`(APK) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
 - 개발 전용 `Web` 프리셋(스레드 없음, 모바일용 ETC2/ASTC 텍스처 포함)을 맞춘다([휴대폰 브라우저로 확인하기](#휴대폰-브라우저로-확인하기-web-개발-전용)).
 - 서명 설정과 진단(`probe`) 프리셋은 건드리지 않는다. 기존 `export_presets.cfg` 파싱에 실패하면 파일을 덮어쓰지 않고 종료한다.
@@ -345,12 +345,12 @@ godot --headless --path . --export-debug iOS build/ios/game.zip
 Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화면과 조작감을 빠르게 볼 때 쓴다. 스토어 배포용이 아니며, 광고·결제·게임 서비스는 Mock으로만 동작하고 저장 데이터는 브라우저에 남는다.
 
 1. **Editor → Manage Export Templates…**에 4.7.2 export templates(Web 포함)가 설치돼 있는지 확인한다.
-2. **Editor → Editor Settings → Export → Web**에서 **HTTP Host**를 `0.0.0.0`으로 바꾼다(기본값은 이 Mac에서만 열린다). 포트는 기본 8060이다.
-3. 편집기 오른쪽 위 실행 버튼 옆의 **Remote Deploy(Run in Browser)**에서 `Web`을 누른다. Mac 브라우저가 열리면 주소를 확인한다.
-4. Mac의 IP를 확인한다(`ipconfig getifaddr en0`). 휴대폰 브라우저에서 Mac 브라우저 주소의 `localhost`를 그 IP로 바꿔 연다(예: `http://192.168.0.10:8060/tmp_js_export.html`).
-5. macOS 방화벽이 Godot의 연결을 물으면 허용한다. 끝나면 HTTP Host를 다시 기본값으로 돌려도 된다.
+2. **Editor → Editor Settings → Export → Web**에서 **HTTP Host**를 `0.0.0.0`으로 바꾸고(기본값은 이 Mac에서만 열린다) **Use TLS**를 켠다. 포트는 기본 8060이다. Web 빌드는 HTTPS(Secure Context)에서만 시작하고 예외는 `localhost`뿐이라, 휴대폰에서 `http://`로 열면 "use HTTPS" 안내만 뜬다. **TLS Key**·**TLS Certificate**를 비워 두면 편집기가 자체 서명 인증서를 만들어 쓴다.
+3. 편집기 오른쪽 위 실행 버튼 옆의 **Remote Deploy(Run in Browser)**에서 `Web`을 누른다. Mac 브라우저가 `https://0.0.0.0:8060/tmp_js_export.html` 같은 주소로 열린다.
+4. Mac의 IP를 확인한다(`ipconfig getifaddr en0`). 휴대폰 브라우저에서 그 주소의 호스트(`0.0.0.0` 또는 `localhost`)를 Mac IP로 바꿔 `https://`로 연다(예: `https://192.168.0.10:8060/tmp_js_export.html`). 자체 서명 인증서라 "연결이 비공개로 설정되어 있지 않음" 같은 경고가 한 번 뜨는데, 이 Mac의 개발용 주소일 때만 **고급 → 계속 진행**으로 넘긴다.
+5. macOS 방화벽이 Godot의 연결을 물으면 허용한다. 끝나면 HTTP Host를 기본값으로, Use TLS를 끈 상태로 되돌려도 된다.
 
-명령으로 파일만 만들 때는 `godot --headless --path . --export-debug Web build/web/index.html`을 쓴다. 이 경우 `.wasm`을 올바른 형식으로 보내는 정적 서버가 필요하다.
+명령으로 파일만 만들 때는 `godot --headless --path . --export-debug Web build/web/index.html`을 쓴다. 이 경우 `.wasm`을 올바른 형식으로 보내는 정적 서버가 필요하고, 휴대폰에서 열려면 그 서버도 HTTPS여야 한다(Mac 자신의 `localhost`는 HTTP로도 열린다).
 
 ## 의존성 업그레이드 정책
 

@@ -4,9 +4,9 @@
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
 
-## 다음 버전 (미배포)
+## 0.6.0 — 2026-12-16
 
-버전 번호와 날짜는 태그를 달 때 정한다.
+`v0.6.0` 태그는 이 항목 전체를 담는다. 0.5.0 태그 이후 main에만 있던 변경(새 게임 스크립트, `demo/` 이동, Web preset, Godot AI 4.6.2)과 2026-12-16 재검토 수정을 포함한다.
 
 ### 추가
 
@@ -17,6 +17,7 @@
 - `[app] pixel_art`(기본 `false`): `true`면 configure가 캔버스 텍스처 필터 Nearest와 2D 변환·정점 픽셀 스냅을 켠다. `false`로 되돌리면 Godot 기본값으로 돌아간다.
 - 개발 전용 `Web` export preset(스레드 없음, 모바일 ETC2/ASTC 포함): 같은 Wi-Fi의 휴대폰 브라우저로 편집기 로컬 서버에 접속해 확인한다. configure가 없으면 만든다.
 - `tools/check_docs.py`: `GameConfig.ENGINE_VERSION`·`TEMPLATE_VERSION`과 CI `GODOT_VERSION`, README 머리말, `project.godot` features 표기가 다르면 실패한다.
+- `tools/configure.gd`: 가로 고정(`landscape`·`sensor_landscape`)이면 기본 화면과 데스크톱 창 크기의 가로·세로를 바꿔 긴 변을 가로로, 세로 고정이면 세로로 맞춘다(720×1280 ↔ 1280×720, 450×800 ↔ 800×450). 값 자체는 유지하고 `sensor`는 건드리지 않는다. `tests/test_configure.py`에 검사를 추가했다.
 
 ### 변경
 
@@ -41,6 +42,12 @@
 
 ### 수정
 
+- 문서: 휴대폰 브라우저 확인 절차에 Editor Settings의 **Use TLS**를 켜고 `https://`로 여는 단계를 넣었다. Godot 4.7 Web 빌드는 Secure Context(HTTPS, 예외는 `localhost`)에서만 시작해 이전 절차의 `http://<Mac IP>:8060`으로는 "use HTTPS" 안내만 떴다.
+- 문서: 적용 절차가 `v0.5.0` 태그를 받게 했지만 `tools/new_game.sh`·`demo/`·Web preset은 태그 이후에만 있어 4단계에서 멈췄다. 이 버전에서 템플릿 버전을 0.6.0으로 올리고 적용 절차의 태그·출처 예시를 `v0.6.0`으로 바꿨다.
+- `tools/new_game.sh`: Godot 4.7.2가 아니면 아무것도 바꾸지 않고 멈춘다. import 출력을 버리지 않고 임시 로그 폴더에 남겨 `SCRIPT ERROR`·`Parse Error`가 있으면 실패로 보고한다. 패키지 ID에 `_`를 받지 않는다(같은 값을 iOS 번들 ID로도 쓰는데 iOS는 밑줄을 허용하지 않는다).
+- `export_presets.cfg`: `Web` preset을 편집기가 저장하는 전체 키로 커밋했다(이전에는 일부 키만 있어 편집기에서 처음 열면 키가 대량으로 추가될 수 있었다). `[runnable_presets]`에 `Web`을 추가했다.
+- README: 3장에서 `tools/new_game.sh`를 쓰면 2~4단계를 건너뛰고 타이틀 화면(`game/title.tscn`)이 열린다고 적었다. 5장 preset 목록과 적용 절차의 preset 목록에 개발 전용 `Web`을 넣었다.
+- 문서: 검사 통과 기준을 실제 출력(`INTEGRATION: … checks, 0 failures`)에 맞췄다. 최신 버전 재확인일을 2026-12-16으로 갱신했다.
 - 문서: Android 준비 표를 4.7.2 Gradle 템플릿 값(Platform 36, Build-Tools 36.1.0, NDK 29.0.14206865)으로 통일했다. 이전 표는 35·35.0.1·NDK 28을 기준으로 적어 Gradle 빌드 때 추가 설치가 필요했다.
 - 문서: Google Play target API 36 요건 날짜를 2026-08-31로 바로잡았다(2025-08-31로 잘못 적혀 있었다).
 - README: 휴대폰 Debug 빌드의 Mock은 기본값으로 이미 켜져 있다고 고쳤다(설정을 바꾸라고 안내하고 있었다).
@@ -61,12 +68,14 @@
   독의 "Keep this project's clients up to date"는 꺼 둔다([연결 안내](../DEVELOPMENT.md#godot-mcp)).
 - 화면 방향: 게임의 `config/game.cfg`에 `orientation`이 있으면 그대로 유지된다. 키를 지웠던 게임은 기본값이 `portrait`로 바뀌므로 필요하면 `orientation`을 적는다.
 - `.gitignore`: 이름에 secret·credentials가 들어간 비밀 파일을 위 패턴 밖의 이름으로 두었다면 `git status`로 새로 잡히는 파일이 없는지 확인하고, 필요하면 게임 `.gitignore`에 추가한다.
-- `export_presets.cfg`에 `Web` preset이 추가된다. 게임 preset 파일을 직접 관리한다면 configure를 다시 실행해 diff를 확인한다.
+- `export_presets.cfg`에 `Web` preset이 추가된다. 게임 preset 파일을 직접 관리한다면 configure를 다시 실행해 diff를 확인한다. configure가 새로 만든 `Web` preset은 일부 키만 있어 편집기에서 처음 열고 저장하면 키가 더해진다. 그 diff는 그대로 커밋하면 된다.
+- 가로 고정 게임: configure를 다시 실행하면 `project.godot`의 기본 화면·창 크기가 가로 방향으로 바뀐다. UI를 세로 화면 기준으로 직접 맞춰 두었다면 F5로 배치를 확인한다.
+- `tools/new_game.sh`는 새 게임을 시작할 때만 쓴다. 기존 게임은 영향이 없다.
 
 ## 0.5.0 태그에 함께 들어간 변경 (2026-11-30)
 
 0.5.0 항목은 2026-11-10에 적었지만 `v0.5.0` 태그는 2026-11-30 커밋(`f4ba186`)에 달려 있어 아래 변경도 포함한다.
-이 항목은 기록 누락을 채운 것이며 새 태그는 없다. 다음 태그는 위 "다음 버전" 전체를 담는다.
+이 항목은 기록 누락을 채운 것이며 새 태그는 없다. 다음 태그 `v0.6.0`은 위 0.6.0 항목 전체를 담는다.
 
 ### 추가
 

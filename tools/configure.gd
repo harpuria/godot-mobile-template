@@ -22,6 +22,13 @@ const STORE_PRESETS := {
 ## 개발 전용 Web preset. 같은 Wi-Fi의 휴대폰 브라우저로 빠르게 플레이해 보는 용도이며 스토어 배포물이 아니다.
 const WEB_PRESET := "Web"
 const WEB_EXPORT_PATH := "build/web/index.html"
+## 고정 방향별로 긴 변이 가로(true)인지 세로(false)인지. `sensor`는 없으므로 화면 크기를 그대로 둔다.
+const LANDSCAPE_ORIENTATIONS := {"landscape": true, "sensor_landscape": true, "portrait": false, "sensor_portrait": false}
+## 방향에 맞춰 가로·세로를 바꾸는 화면 크기 설정 쌍(기본 화면, 데스크톱 창).
+const WINDOW_SIZE_SETTINGS := [
+	["display/window/size/viewport_width", "display/window/size/viewport_height"],
+	["display/window/size/window_width_override", "display/window/size/window_height_override"],
+]
 ## `[app] pixel_art`가 켜지면 바꾸는 프로젝트 설정과 켠 값·끈 값(Godot 기본값).
 const PIXEL_ART_SETTINGS := {
 	"rendering/textures/canvas_textures/default_texture_filter": [0, 1],
@@ -67,6 +74,7 @@ func _initialize() -> void:
 	ProjectSettings.set_setting("application/config/name", _config.get_value("app", "name"))
 	ProjectSettings.set_setting("application/config/version", _config.get_value("app", "version"))
 	ProjectSettings.set_setting("display/window/handheld/orientation", orientations[orientation])
+	_match_window_to_orientation(orientation)
 	var pixel_art := bool(_config.get_value("app", "pixel_art", false))
 	for setting in PIXEL_ART_SETTINGS:
 		ProjectSettings.set_setting(setting, PIXEL_ART_SETTINGS[setting][0 if pixel_art else 1])
@@ -113,8 +121,24 @@ func _initialize() -> void:
 		push_error("Cannot save %s: %s" % [PRESETS_PATH, error_string(error)])
 		quit(1)
 		return
-	print("Configuration synchronized: %s, build %s, pixel_art %s" % [orientation, build_number, pixel_art])
+	print("Configuration synchronized: %s (%dx%d), build %s, pixel_art %s" % [orientation,
+		int(ProjectSettings.get_setting("display/window/size/viewport_width")),
+		int(ProjectSettings.get_setting("display/window/size/viewport_height")), build_number, pixel_art])
 	quit(0)
+
+## 가로·세로 고정 방향이면 기본 화면과 창 크기의 긴 변을 그 방향으로 맞춘다. 크기 값 자체는 바꾸지 않고
+## 두 값의 순서만 정하므로 게임이 고른 해상도는 유지되고, 다시 실행해도 결과가 같다. 0(미설정)인 창 크기는 건너뛴다.
+func _match_window_to_orientation(orientation: String) -> void:
+	if not LANDSCAPE_ORIENTATIONS.has(orientation):
+		return
+	var landscape: bool = LANDSCAPE_ORIENTATIONS[orientation]
+	for pair in WINDOW_SIZE_SETTINGS:
+		var width := int(ProjectSettings.get_setting(pair[0], 0))
+		var height := int(ProjectSettings.get_setting(pair[1], 0))
+		if width <= 0 or height <= 0 or (width > height) == landscape or width == height:
+			continue
+		ProjectSettings.set_setting(pair[0], height)
+		ProjectSettings.set_setting(pair[1], width)
 
 ## 옵션이나 메타데이터를 제외한 preset.N 섹션을 반환한다.
 func _preset_sections(presets: ConfigFile) -> Array[String]:
