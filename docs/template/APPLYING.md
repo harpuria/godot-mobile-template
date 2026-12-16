@@ -19,11 +19,12 @@
 
 ```bash
 git ls-remote --tags https://github.com/harpuria/godot-mobile-template
-git clone --depth 1 --branch v0.5.0 https://github.com/harpuria/godot-mobile-template /tmp/godot-mobile-template
+git clone --depth 1 --branch v0.6.0 https://github.com/harpuria/godot-mobile-template /tmp/godot-mobile-template
 git -C /tmp/godot-mobile-template rev-parse HEAD
 ```
 
-목록에 태그가 없으면(`Remote branch v0.5.0 not found`) `--branch main`으로 받고 `autoload/game_config.gd`의 `TEMPLATE_VERSION`과 `rev-parse` 결과를 함께 기록한다.
+목록에 태그가 없으면(`Remote branch v0.6.0 not found`) `--branch main`으로 받고 `autoload/game_config.gd`의 `TEMPLATE_VERSION`과 `rev-parse` 결과를 함께 기록한다.
+4단계의 `tools/new_game.sh`, `demo/` 폴더, `Web` preset은 0.6.0부터 있다. 그보다 오래된 태그를 받았다면 4단계의 "기존 게임이나 직접 구성하는 경우"를 따른다.
 기본 Godot MCP도 함께 가져오려면 선택한 버전에 `addons/godot_ai/plugin.cfg`와 클라이언트 설정이 있는지 확인한다.
 
 ## 2. 프로젝트로 복사하기
@@ -73,7 +74,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | 경로 | 병합 기준 |
 | --- | --- |
 | `addons/godot_ai/`, `.codex/config.toml`, `.mcp.json` | 기본 MCP. 기존 설정이 있으면 필요한 서버 항목만 병합(사용자 선택 우선, [연결·교체](../DEVELOPMENT.md#godot-mcp)) |
-| `project.godot`, `export_presets.cfg` | Autoload·렌더러·프리셋(`Android`, `iOS`, `Android Google Play`, `Android ONE store`). `tools/configure.gd`로 갱신 |
+| `project.godot`, `export_presets.cfg` | Autoload·렌더러·프리셋(`Android`, `iOS`, `Android Google Play`, `Android ONE store`, 개발 전용 `Web`). `tools/configure.gd`로 갱신 |
 | `AGENTS.md` | Boundaries·Dependencies·Commands 규칙 유지 + 게임 결정 추가(유일한 지침 원본) |
 | `CLAUDE.md` | 기존 파일이 있으면 `@AGENTS.md` 줄만 추가(지침 중복 금지) |
 | `.github/workflows/ci.yml` | headless 통합 검사·`configure.gd` 동기화·문서 링크 검사 |
@@ -83,13 +84,13 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 
 ## 4. 게임에 맞게 설정하기
 
-**새 게임(2단계에서 빈 폴더에 복사한 경우):** 아래 한 명령이 스켈레톤 복사, `[app]` 설정, configure, 게임 검사를 한 번에 실행한다. 패키지 ID는 게임 고유값(`com.example.*` 금지), 방향은 `portrait`(기본)·`landscape`·`sensor`·`sensor_portrait`·`sensor_landscape` 중 하나다.
+**새 게임(2단계에서 빈 폴더에 복사한 경우):** 아래 한 명령이 스켈레톤 복사, `[app]` 설정, configure, 게임 검사를 한 번에 실행한다. 패키지 ID는 게임 고유값(`com.example.*` 금지, 영문 소문자·숫자와 점만 쓰고 `_`·`-` 불가), 방향은 `portrait`(기본)·`landscape`·`sensor`·`sensor_portrait`·`sensor_landscape` 중 하나다.
 
 ```bash
 tools/new_game.sh "내 게임" com.mystudio.mygame portrait
 ```
 
-- `godot`이 PATH에 없으면 `GODOT=/Applications/Godot.app/Contents/MacOS/Godot tools/new_game.sh ...`처럼 경로를 지정한다(macOS 기본 경로는 자동으로 찾는다).
+- `godot`이 PATH에 없으면 `GODOT=/Applications/Godot.app/Contents/MacOS/Godot tools/new_game.sh ...`처럼 경로를 지정한다(macOS 기본 경로는 자동으로 찾는다). Godot이 4.7.2가 아니면 아무것도 바꾸지 않고 멈춘다.
 - `game/`에 이미 게임 파일이 있으면 아무것도 바꾸지 않고 멈춘다. `config/products.json`에 예제 상품이 남아 있으면 `iap_enabled=false`로 꺼 두므로, 결제를 쓸 때는 상품을 정의한 뒤 다시 켜고 configure를 실행한다.
 - 끝나면 버전·`build_number`와 쓰지 않는 기능 플래그만 아래 1·2번대로 확인하고 5단계로 간다.
 
@@ -114,7 +115,7 @@ godot --headless --path . --script res://tools/configure.gd
 게임의 `AGENTS.md` 프로젝트 정보에 아래 한 줄을 남긴다. 템플릿 파일을 의도적으로 수정·제외했다면 같은 곳에 짧게 적는다.
 
 ```text
-- Template: godot-mobile-template v0.5.0 (https://github.com/harpuria/godot-mobile-template, commit <hash>), applied <YYYY-MM-DD>.
+- Template: godot-mobile-template v0.6.0 (https://github.com/harpuria/godot-mobile-template, commit <hash>), applied <YYYY-MM-DD>.
 ```
 
 ## 6. 검증
@@ -139,7 +140,7 @@ python3 tools/check_docs.py
 
 ```bash
 git -C /tmp/godot-mobile-template fetch --tags
-git -C /tmp/godot-mobile-template diff v0.4.0 v0.5.0 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
+git -C /tmp/godot-mobile-template diff v0.5.0 v0.6.0 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
 ```
 
 3. 프레임워크 경로의 변경만 반영한다(`game/`, 게임이 바꾼 `config/` 값, 게임 문서는 덮어쓰지 않고 `config/game.cfg`는 새 키만 추가).

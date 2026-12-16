@@ -1,5 +1,17 @@
 # Validation
 
+## 재검토 수정·0.6.0 — 2026-12-16 Agent 확인
+
+Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)와 같은 버전 export templates(SHA-512가 공식 목록과 일치)로 직접 실행했다. 앞의 두 2026-12-16 항목은 Godot을 직접 실행하지 않았으며, 이 항목이 그 변경을 포함한 실제 실행 결과다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 222·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 모두 실패 0. `tests/test_configure.py` 14건 통과. `tools/check_docs.py` 문서 23개 깨진 링크 0, 버전 불일치 0. configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **게임 설정을 바꾼 경우:** CI와 같이 광고 끔, 서비스 `native`, 상품 `NO_ADS` 하나, 업적 `FIRST_CLEAR`로 바꾼 사본에서 통합 검사 222건 실패 0.
+- **새 게임 스크립트:** 템플릿 사본에서 `tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait`와 같은 이름의 `landscape`를 각각 실행해 약 9초에 끝났고 게임 검사 20건이 통과했다. 두 사본 모두 configure 재실행 diff 없음, 통합 검사 3종 실패 0, bootstrap부터 300프레임 실행 오류 없음, 문서 검사 통과. 밑줄·하이픈·대문자·`com.example` 패키지 ID와 버전이 4.8로 나오는 Godot은 아무것도 바꾸기 전에 거부됐다. import 출력에 `SCRIPT ERROR`가 있는 경우(가짜 실행 파일로 재현)는 로그 경로와 함께 실패했다.
+- **가로 방향:** `landscape`로 만든 게임의 `project.godot`가 기본 화면 1280×720, 창 800×450이 됐다. `test_configure.py`가 `landscape`·`sensor_landscape`·`sensor`·`portrait`·`sensor_portrait`를 차례로 바꾸며 크기와 재실행 결과를 검사한다.
+- **Web:** 기본 템플릿과 두 새 게임 사본에서 `Web` preset headless export가 성공했다. Godot AI 애드온은 빠지고 데모는 포함됐다(개발 preset이라 의도대로). 저장소의 `Web` preset은 편집기 export 중 preset 객체가 가진 전체 옵션(기본값 포함)을 읽어 같은 형식으로 썼고, configure 재실행 후 diff가 없었다. 편집기 화면에서 프로젝트를 열어 저장했을 때 diff가 없는지는 직접 보지 못했다.
+- **HTTPS 절차:** Godot `4.7.2-stable` 소스의 `platform/web/export/export.cpp`(`export/web/use_tls`·`tls_key`·`tls_certificate`)와 `editor_http_server.cpp`(키·인증서가 비면 내부 자체 서명 인증서 사용)를 확인해 문서 절차를 고쳤다.
+- **미확인:** 브라우저 실행과 휴대폰 접속(HTTPS·인증서 경고 넘기기 포함), 가로 화면의 실제 UI 배치, Android/iOS export와 실기기, MCP 클라이언트 연결.
+
 ## 문서 정정·픽셀 아트·세로 기본값·Web preset — 2026-12-16 Agent 확인
 
 Linux cloud container에서 확인했다. Godot 4.7.2 실행 결과는 PR의 GitHub CI를 기준으로 한다.

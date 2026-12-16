@@ -201,6 +201,31 @@ class ConfigureTests(unittest.TestCase):
         for key in ("default_texture_filter", "snap_2d_transforms_to_pixel", "snap_2d_vertices_to_pixel"):
             self.assertNotIn(key, project)
 
+    def window_sizes(self):
+        """project.godot의 기본 화면·창 크기를 (가로, 세로, 창 가로, 창 세로)로 읽는다."""
+        values = {}
+        for line in self.project.read_text().splitlines():
+            key, _, value = line.partition("=")
+            if key.startswith("window/size/"):
+                values[key.removeprefix("window/size/")] = int(value)
+        return tuple(values.get(key) for key in (
+            "viewport_width", "viewport_height", "window_width_override", "window_height_override"))
+
+    def test_orientation_swaps_window_size_and_keeps_resolution(self):
+        self.project.write_text(
+            'config_version=5\n[application]\nconfig/name="Before sync"\n[display]\n'
+            'window/size/viewport_width=720\nwindow/size/viewport_height=1280\n'
+            'window/size/window_width_override=450\nwindow/size/window_height_override=800\n')
+        for orientation, expected in (
+                ("landscape", (1280, 720, 800, 450)), ("sensor_landscape", (1280, 720, 800, 450)),
+                ("sensor", (1280, 720, 800, 450)), ("portrait", (720, 1280, 450, 800)),
+                ("sensor_portrait", (720, 1280, 450, 800))):
+            self.set_game_values(orientation=f'"{orientation}"')
+            for _ in range(2):  # 다시 실행해도 크기가 그대로인지 함께 본다.
+                result = self.configure()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.window_sizes(), expected, orientation)
+
     def test_disabled_billing_ignores_example_products(self):
         self.use_game_scene()
         self.set_game_values(iap_enabled="false")

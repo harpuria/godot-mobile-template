@@ -2,7 +2,7 @@
 extends Node
 
 const ENGINE_VERSION = "4.7.2"
-const TEMPLATE_VERSION = "0.5.0"
+const TEMPLATE_VERSION = "0.6.0"
 const CONFIG_PATH := "res://config/game.cfg"
 const PRODUCTS_PATH := "res://config/products.json"
 var config := ConfigFile.new()
