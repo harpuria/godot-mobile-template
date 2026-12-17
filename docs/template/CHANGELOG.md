@@ -4,6 +4,25 @@
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
 
+## 다음 버전 — 미정
+
+버전 번호는 병합 후 정한다. 아래 항목은 main에만 있고 아직 태그에 없다.
+
+### 변경
+
+- `tools/configure.gd`: `main_scene`이 게임 장면이면 `Web` preset에서도 `demo/*`를 뺀다. 이전에는 iOS·스토어 preset만 뺐다.
+  개발용 `Android` preset은 진단(`probe`) preset을 복제하는 원본이라 계속 `demo/`를 포함한다. `tests/test_configure.py`에 Web 검사를 추가했다.
+
+### 제거
+
+- 끝난 계획 문서 `docs/template/history/IMPLEMENTATION_PLAN.md`, `docs/template/history/ANDROID_INTEGRATION_PLAN.md`를 지웠다. 내용은 git 기록(v0.6.0)에 남아 있다.
+- Gradle 의존성 출력 `docs/ANDROID_SERVICES_DEPENDENCIES.txt`, `docs/PGS_ANDROID_DEPENDENCIES.txt`를 지웠다(PGS 쪽은 2026-10-21 갱신 전 버전이었다).
+  주요 버전과 다시 뽑는 명령은 `docs/DEPENDENCIES.md`의 "Android 간접 의존성 요약"에 남겼다.
+
+### 업데이트 방법
+
+- 파생 게임은 위 파일 4개를 지우고 `tools/configure.gd`를 다시 실행한다. 게임 장면을 쓰면 `export_presets.cfg`의 `Web` exclude filter에 `demo/*`가 추가된다.
+
 ## 0.6.0 — 2026-12-16
 
 `v0.6.0` 태그는 이 항목 전체를 담는다. 0.5.0 태그 이후 main에만 있던 변경(새 게임 스크립트, `demo/` 이동, Web preset, Godot AI 4.6.2)과 2026-12-16 재검토 수정을 포함한다.

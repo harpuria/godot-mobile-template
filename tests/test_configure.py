@@ -164,9 +164,9 @@ class ConfigureTests(unittest.TestCase):
         config = configparser.ConfigParser(interpolation=None)
         config.read(self.presets)
         self.assertEqual(config["preset.0.options"]["package/unique_name"], '"com.mystudio.testgame"')
-        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어 preset은 demo/를 뺀다.
+        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어·Web preset은 demo/를 뺀다.
         self.assertNotIn("demo/*", config["preset.0"]["exclude_filter"])
-        for section in ("preset.1", "preset.2", "preset.3"):
+        for section in ("preset.1", "preset.2", "preset.3", "preset.4"):
             self.assertIn("demo/*", config[section]["exclude_filter"].strip('"').split(","), section)
 
     def test_web_preset_is_threadless_dev_build(self):
@@ -238,7 +238,7 @@ class ConfigureTests(unittest.TestCase):
         self.assertIn("main_scene is the template demo", result.stdout)
         config = configparser.ConfigParser(interpolation=None)
         config.read(self.presets)
-        for section in ("preset.0", "preset.1", "preset.2", "preset.3"):
+        for section in ("preset.0", "preset.1", "preset.2", "preset.3", "preset.4"):
             self.assertNotIn("demo/*", config[section]["exclude_filter"], section)
 
 

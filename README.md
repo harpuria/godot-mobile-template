@@ -141,7 +141,7 @@ allow_mobile_debug_mocks=true
 | iOS Game Center | 바이너리 없음 | [고정 소스·호환성 기록](docs/DEPENDENCIES.md#게임-서비스-최초-도입-기록--2026-10-01) |
 | CI | GitHub Actions `actions/checkout` v5.0.1 (커밋 고정) | MIT. Godot 4.7.2 Linux 공식 빌드 SHA-256 검증 |
 
-간접 의존성 버전 전체는 [Android Gradle 의존성 목록](docs/ANDROID_SERVICES_DEPENDENCIES.txt)을 참고한다.
+주요 간접 의존성 버전과 전체 목록을 다시 뽑는 방법은 [Android 간접 의존성 요약](docs/DEPENDENCIES.md#android-간접-의존성-요약)을 참고한다.
 Billing SDK용 Kotlin runtime은 `2.2.10`(Apache-2.0)이 적용되며, 기준 템플릿의 Kotlin Gradle plugin은 `2.1.21`을 유지한다.
 
 ## 더 자세히 보기

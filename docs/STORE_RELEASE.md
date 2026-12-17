@@ -16,7 +16,7 @@
 | `Android ONE store` | ONE store 업로드 | APK, Gradle, custom feature `onestore` | 기능 플래그에 따라 ONE store IAP·Ads (Google Billing·Play Games 제외) |
 
 - `[app] build_number`가 Android version code와 iOS build number에 반영된다. 제출마다 1씩 올리고 `tools/configure.gd`를 다시 실행한다.
-- `main_scene`이 데모가 아니면 iOS·스토어 프리셋에서 `demo/`(데모·진단 장면과 테스트 음원)가 빠진다(개발용 `Android` 프리셋은 유지).
+- `main_scene`이 데모가 아니면 iOS·스토어·Web 프리셋에서 `demo/`(데모·진단 장면과 테스트 음원)가 빠진다(진단 프리셋을 복제하는 개발용 `Android` 프리셋은 유지).
 - 진단(`probe`) 프리셋은 `tools/configure.gd`가 건드리지 않는다.
 - Gradle 프리셋은 **Project → Install Android Build Template**이 먼저 필요하다(`android/build/`는 Git 제외).
 
