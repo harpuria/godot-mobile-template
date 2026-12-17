@@ -1,5 +1,14 @@
 # Validation
 
+## 군더더기 정리(Web 데모 제외·문서 정리) — 2026-12-17 Agent 확인
+
+Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 222·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 실패 0. `tests/test_configure.py` 14건 통과. `tools/check_docs.py` 문서 21개 깨진 링크 0, 버전 불일치 0. configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **새 게임에서 데모 제외:** 템플릿 사본에서 `tools/new_game.sh "CI Game" com.mystudio.cigame portrait`가 게임 검사 20건 통과로 끝났고, 통합 검사 222건 실패 0. iOS·Google Play·ONE store·Web preset의 exclude filter에 `demo/*`가 들어가고 개발용 Android preset에는 없다.
+- **Web pack:** 같은 사본에서 `--export-pack Web`으로 만든 pck에 `demo/` 경로가 없고 `game/title` 장면은 있다. 템플릿 원본(데모 `main_scene`)의 Web pck에는 데모가 들어 있다.
+- **미확인:** Web 전체 export와 브라우저 실행, Android/iOS export와 실기기.
+
 ## 재검토 수정·0.6.0 — 2026-12-16 Agent 확인
 
 Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)와 같은 버전 export templates(SHA-512가 공식 목록과 일치)로 직접 실행했다. 앞의 두 2026-12-16 항목은 Godot을 직접 실행하지 않았으며, 이 항목이 그 변경을 포함한 실제 실행 결과다.
@@ -153,7 +162,7 @@ JDK는 임시 Temurin **17.0.20.1+1**이며 전역 Java/Godot 설정을 변경�
 Gradle **8.11.1**, AGP **8.6.1**, Kotlin Gradle plugin **2.1.21**, compile/target SDK **36**,
 Build-Tools **36.1.0**, min SDK **24**, 4.7.2의 prebuilt Godot AAR를 사용했다.
 Billing에 의해 Kotlin runtime **2.2.10**이 해결됐고 Maven Godot 4.5.1은 도입되지 않았다.
-전체 간접 의존성은 [실제 standardRelease graph](../ANDROID_SERVICES_DEPENDENCIES.txt)를 따른다.
+주요 간접 의존성은 [Android 간접 의존성 요약](../DEPENDENCIES.md#android-간접-의존성-요약)에 정리했다.
 
 가짜 SDK 검사는 실제 JNI 이름·신호·응답 필드 매핑, 명시적 구매 검증 단계,
 pending→purchased, 취소·offer 선택, ack/consume 실패·재시도, 잘못된 토큰·중복 콜백,
@@ -243,7 +252,7 @@ Godot 4.7.2의 `has_java_method()` 계약에 맞춰 Adapter와 probe를 수정�
 최종 Debug/Release를 다시 export·설치·실행해 모두 통과했다. ConfigFile 주석도 `#`에서 `;`로 수정했다.
 
 두 AAR에는 중복 Godot 클래스가 없고 export와 동일한 dependency 파라미터의
-[Gradle graph](../PGS_ANDROID_DEPENDENCIES.txt)는 games-v2 **21.0.0**, Gson **2.11.0**을 해결했다.
+Gradle graph는 games-v2 **21.0.0**, Gson **2.11.0**을 해결했다.
 Maven Godot 4.5.1은 도입하지 않았다. APK에는 build config가 주입되고 APP_ID는 미설정 상태로 생성하지 않았다.
 기존 설치 앱을 덮어쓰지 않고 별도 진단 패키지를 사용했다.
 

@@ -55,10 +55,10 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | `native/android/onestore_iap/` | ONE store 결제 플러그인 소스와 `build.sh`(내보내기 제외, 미사용 시 제외 가능) |
 | `examples/` | `game/`에 복사해 쓰는 레퍼런스(스켈레톤·구매 처리). 통합 검사·CI용, 내보내기 제외 |
 | `scenes/bootstrap.*` | 진입점(수정 금지). 게임 초기화는 `app/init_script` 훅 사용 |
-| `demo/` | 데모·전환 확인 화면과 테스트 음원(지우면 `tests/integration.tscn` 실패), `demo/probes/`의 `pgs_probe`·`android_services_probe` 진단 장면. 게임 장면을 쓰면 배포 프리셋에서 자동 제외 |
+| `demo/` | 데모·전환 확인 화면과 테스트 음원(지우면 `tests/integration.tscn` 실패), `demo/probes/`의 `pgs_probe`·`android_services_probe` 진단 장면. 게임 장면을 쓰면 iOS·스토어·Web 프리셋에서 자동 제외(진단 프리셋을 복제하는 개발용 Android 프리셋은 유지) |
 | `tests/` | 프레임워크 회귀 검사(게임 검사는 `game/tests/`에 별도 작성) |
-| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md`, `docs/ONESTORE.md`, `docs/PGS_ANDROID_DEPENDENCIES.txt`, `docs/ANDROID_SERVICES_DEPENDENCIES.txt` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
-| `docs/template/` | 출처 버전의 변경·계획·검증 기록(읽기 전용 참고) |
+| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md`, `docs/ONESTORE.md` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
+| `docs/template/` | 출처 버전의 적용 절차·변경 기록·검증 기록(읽기 전용 참고) |
 
 ### 게임에 맞게 수정·작성
 

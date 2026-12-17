@@ -77,7 +77,26 @@ Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, �
 - 원본 release asset SHA-256과 각 AAR 해시는 [manifest.json](../addons/android_services/manifest.json)에 기록했다. 공식 GitHub asset digest와 일치한다.
 - Google Billing, Play Games, Ads, UMP는 각 Google SDK 약관을 따르며 MIT 플러그인 라이선스와 별개다. [Google 약관](https://developers.google.com/terms).
 - Kotlin runtime은 Billing SDK에 의해 2.2.10으로 해결됐다. [Kotlin 소스·Apache-2.0](https://github.com/JetBrains/kotlin/tree/v2.2.10). Godot template의 Kotlin Gradle plugin 2.1.21을 업그레이드하지 않았다.
-- [실제 Android 의존성 graph](ANDROID_SERVICES_DEPENDENCIES.txt), [검증 결과](template/VALIDATION.md)를 따른다.
+- [Android 간접 의존성 요약](#android-간접-의존성-요약), [검증 결과](template/VALIDATION.md)를 따른다.
+
+### Android 간접 의존성 요약
+
+2026-10-21 세 SDK 통합 export(Godot 4.7.2, JDK 17.0.20.1+1, Gradle 8.11.1)의 `standardReleaseRuntimeClasspath`에서 확인한 최상위 의존성이다.
+전체 graph 출력은 저장소에 두지 않는다. Gradle 프리셋을 export한 뒤 `android/build/`에서 아래 명령으로 다시 볼 수 있다.
+
+```bash
+cd android/build && ./gradlew dependencies --configuration standardReleaseRuntimeClasspath
+```
+
+| 의존성 | 해결된 버전 | 들여온 곳 |
+| --- | --- | --- |
+| `com.android.billingclient:billing-ktx` | 9.1.0 | Google Play 결제 |
+| `com.google.android.gms:play-services-games-v2` | 22.1.0 | Play Games |
+| `com.google.code.gson:gson` | 2.14.0 | Play Games |
+| `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | 1.4.0 (UMP `user-messaging-platform` 4.0.0 포함) | AdMob |
+| `androidx.constraintlayout:constraintlayout` | 2.2.0 | AdMob |
+| `org.jetbrains.kotlin:kotlin-stdlib` | 2.1.21 → 2.2.10 | Godot template, Billing이 올림 |
+| `androidx.fragment:fragment`, `androidx.core:core-splashscreen`, `androidx.documentfile:documentfile` | 1.8.6, 1.0.1, 1.1.0 | Godot template |
 
 ## 최신 버전 재확인 — 2026-11-04
 
@@ -165,7 +184,7 @@ Android 기기 로딩은 통과했지만 Google 계정 기능과 iOS Game Center
 - 후속 설치: 고정 release의 debug/release AAR와 MIT 고지를 `addons/play_game_services/`에 보존했다.
   upstream GDScript autoload는 도입하지 않았고 자체 export plugin이 AAR와 위 두 Maven 의존성만 연결한다.
   두 AAR의 `classes.jar`에 `org/godotengine/` 클래스가 없고 Gradle graph에도 Maven Godot 4.5.1이 없음을 확인했다.
-  실행 엔진은 4.7.2 template의 Godot library다. [실제 의존성 graph](PGS_ANDROID_DEPENDENCIES.txt).
+  실행 엔진은 4.7.2 template의 Godot library다. 당시 graph(games-v2 21.0.0, Gson 2.11.0)는 2026-10-21 갱신으로 바뀌었다([Android 간접 의존성 요약](#android-간접-의존성-요약)).
 - Release archive SHA-256: `3a1af78f5b9cbf13253b6bffb7795f0c1a9e7d1495052cd456bb6cfb1c265edd`.
   Debug AAR: `7e737a981fb6d1141e70af1dac77a8fc39685c7137aa5b2bc3874b3e38f44b31`.
   Release AAR: `e667109b44b0b5e6eb3ef1c7ca3b6c0f10d71fd0d2b3402b72785a4d7b16cbb9`.

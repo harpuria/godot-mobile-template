@@ -149,7 +149,7 @@ Godot은 `GODOT` 환경변수, PATH의 `godot`, macOS 기본 경로(`/Applicatio
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
 4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
 5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
-6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(배포 프리셋에서 자동 제외).
+6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(iOS·스토어·Web 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.
 
 기존 프로젝트 적용과 출처 기록은 [템플릿 적용 절차](template/APPLYING.md)를 따른다.
