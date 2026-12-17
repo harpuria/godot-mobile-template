@@ -180,9 +180,9 @@ class ConfigureTests(unittest.TestCase):
         # Google Play preset은 기능 플래그대로 결제·광고·Play Games SDK를 넣는다.
         for option in ("billing/include_sdk", "ads/include_sdk", "game_services/include_sdk"):
             self.assertEqual(config["preset.2.options"][option], "true", option)
-        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어 preset은 demo/를 뺀다.
+        # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어·Web preset은 demo/를 뺀다.
         self.assertNotIn("demo/*", config["preset.0"]["exclude_filter"])
-        for section in ("preset.1", "preset.2"):
+        for section in ("preset.1", "preset.2", "preset.3"):
             self.assertIn("demo/*", config[section]["exclude_filter"].strip('"').split(","), section)
 
     def test_web_preset_is_threadless_dev_build(self):

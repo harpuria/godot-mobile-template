@@ -5,7 +5,8 @@ extends SceneTree
 const DEMO_SCENE := "res://demo/main.tscn"
 const PRESETS_PATH := "res://export_presets.cfg"
 const BASE_EXCLUDE := "tests/*,game/tests/*,tools/*,docs/*,examples/*,native/*,addons/godot_ai/*,*.md,config/*.local.*"
-## 게임 main_scene이 데모가 아니면 배포 preset에서 데모·진단 장면과 음원(`demo/`)을 제외한다.
+## 게임 main_scene이 데모가 아니면 iOS·스토어·Web preset에서 데모·진단 장면과 음원(`demo/`)을 제외한다.
+## 개발용 Android preset은 진단 preset을 복제하는 원본이라 `demo/`를 유지한다.
 const RELEASE_EXCLUDE := "demo/*"
 const INCLUDE := "config/game.cfg,config/products.json"
 const PRODUCTS_PATH := "res://config/products.json"
@@ -94,7 +95,7 @@ func _initialize() -> void:
 	if main_scene != DEMO_SCENE:
 		release_exclude += "," + RELEASE_EXCLUDE
 	else:
-		print("main_scene is the template demo; store presets keep demo files.")
+		print("main_scene is the template demo; iOS, store and Web presets keep demo files.")
 	for section in _preset_sections(presets):
 		var preset_name := str(presets.get_value(section, "name", ""))
 		var options := section + ".options"
@@ -114,6 +115,9 @@ func _initialize() -> void:
 				presets.set_value(options, "application/bundle_identifier", _config.get_value("app", "ios_bundle"))
 				presets.set_value(options, "application/short_version", _config.get_value("app", "version"))
 				presets.set_value(options, "application/version", str(build_number))
+				presets.set_value(section, "exclude_filter", release_exclude)
+			"Web":
+				# Web에는 진단 장면이 없으므로 게임 장면을 쓰면 데모도 뺀다.
 				presets.set_value(section, "exclude_filter", release_exclude)
 	error = presets.save(PRESETS_PATH)
 	if error != OK:

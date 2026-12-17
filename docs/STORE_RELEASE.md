@@ -1,6 +1,6 @@
 # 스토어 배포 안내 — Google Play · App Store
 
-기준: Godot **4.7.2**, 템플릿 **0.6.0**, 스토어 요건 확인일 **2026-11-04**.
+기준: Godot **4.7.2**, 템플릿 **0.7.0**, 스토어 요건 확인일 **2026-11-04**.
 스토어 정책은 자주 바뀌므로 제출 전에 공식 문서를 다시 확인하고 날짜·결과를 게임 문서에 남긴다. 실제 검증 범위는 [검증 기록](template/VALIDATION.md) 참고.
 
 ## 배포용 내보내기 프리셋
@@ -15,7 +15,7 @@
 | `Android Google Play` | Play Console 업로드 | **AAB**, Gradle | 기능 플래그에 따라 Billing·Ads·Play Games |
 
 - `[app] build_number`가 Android version code와 iOS build number에 반영된다. 제출마다 1씩 올리고 `tools/configure.gd`를 다시 실행한다.
-- `main_scene`이 데모가 아니면 iOS·스토어 프리셋에서 `demo/`(데모·진단 장면과 테스트 음원)가 빠진다(개발용 `Android` 프리셋은 유지).
+- `main_scene`이 데모가 아니면 iOS·스토어·Web 프리셋에서 `demo/`(데모·진단 장면과 테스트 음원)가 빠진다(진단 프리셋을 복제하는 개발용 `Android` 프리셋은 유지).
 - 진단(`probe`) 프리셋은 `tools/configure.gd`가 건드리지 않는다.
 - Gradle 프리셋은 **Project → Install Android Build Template**이 먼저 필요하다(`android/build/`는 Git 제외).
 

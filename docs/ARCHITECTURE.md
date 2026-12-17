@@ -1,4 +1,4 @@
-# Architecture — Mobile Template 0.6.0
+# Architecture — Mobile Template 0.7.0
 
 ## Layer 책임
 

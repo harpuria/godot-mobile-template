@@ -1,6 +1,6 @@
 # Android 결제·광고·동의 연동
 
-기준: Godot **4.7.2**, 템플릿 **0.6.0**. iOS 결제·광고 바이너리는 없다. 스토어 제출은 [STORE_RELEASE.md](STORE_RELEASE.md), 실제 검증 범위는 [검증 기록](template/VALIDATION.md)을 참고한다.
+기준: Godot **4.7.2**, 템플릿 **0.7.0**. iOS 결제·광고 바이너리는 없다. 스토어 제출은 [STORE_RELEASE.md](STORE_RELEASE.md), 실제 검증 범위는 [검증 기록](template/VALIDATION.md)을 참고한다.
 게임 코드는 `App.billing`, `App.ads`, `App.privacy`만 사용한다.
 
 ## 고정 의존성과 기본 설정

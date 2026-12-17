@@ -58,7 +58,7 @@ project.godot
 | 앱 이름·버전·패키지·방향 | `config/game.cfg`, `tools/configure.gd` |
 | 동작 예제·회귀 검사 | `demo/demo.gd`, `demo/transition_demo.gd`, `tests/integration.gd`, `tests/fixtures/` |
 
-`scenes/`에는 진입점 bootstrap만 있습니다. `demo/`는 템플릿 데모·전환 확인 화면, 기기 진단 장면(`demo/probes/`)과 테스트 음원이며 통합 검사와 진단 preset이 사용하므로 새 게임에서도 유지합니다. `main_scene`이 게임 장면이면 configure가 iOS·스토어 preset에서 `demo/*`를 뺍니다. `docs/template/`은 템플릿 자체의 적용 절차·변경 기록·검증 기록이며 게임 문서가 아닙니다(지난 계획 문서는 `docs/template/history/`). `addons/play_game_services/`와 `addons/android_services/`는 고정 Android AAR·라이선스·export 연결을 소유합니다. `examples/`는 게임이 복사해 쓰는 레퍼런스, `native/`는 템플릿이 소유한 native 플러그인 소스 위치(현재 없음)이며 둘 다 export에서 제외됩니다.
+`scenes/`에는 진입점 bootstrap만 있습니다. `demo/`는 템플릿 데모·전환 확인 화면, 기기 진단 장면(`demo/probes/`)과 테스트 음원이며 통합 검사와 진단 preset이 사용하므로 새 게임에서도 유지합니다. `main_scene`이 게임 장면이면 configure가 iOS·스토어·Web preset에서 `demo/*`를 뺍니다(진단 preset을 복제하는 개발용 Android preset은 유지). `docs/template/`은 템플릿 자체의 적용 절차·변경 기록·검증 기록이며 게임 문서가 아닙니다. `addons/play_game_services/`와 `addons/android_services/`는 고정 Android AAR·라이선스·export 연결을 소유합니다. `examples/`는 게임이 복사해 쓰는 레퍼런스, `native/`는 템플릿이 소유한 native 플러그인 소스 위치(현재 없음)이며 둘 다 export에서 제외됩니다.
 
 ## 설정을 바꿀 때
 

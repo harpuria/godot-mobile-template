@@ -4,7 +4,7 @@ Project: godot-mobile-template
 Godot: 4.7.2  
 Language: GDScript  
 Targets: Android / iOS  
-Template Version: 0.6.0
+Template Version: 0.7.0
 
 **Godot 4.7.2 모바일 게임용 시작 템플릿**이다.
 저장, 설정, 오디오, 화면 전환 같은 공통 기능을 제공하며 게임 코드는 `game/`에 작성한다.
@@ -132,15 +132,15 @@ allow_mobile_debug_mocks=true
 | --- | --- | --- |
 | Godot / 내장 GDScript | 4.7.2 | MIT, 기준 엔진 |
 | 에디터 MCP | [Godot AI 4.6.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | MIT. 애드온·Python 서버 동일 버전, 모바일 SDK 없음 |
-| 이 템플릿 | 0.6.0 ([변경 기록](docs/template/CHANGELOG.md)) | 저장소 내 자체 프레임워크 |
+| 이 템플릿 | 0.7.0 ([변경 기록](docs/template/CHANGELOG.md)) | 저장소 내 자체 프레임워크 |
 | Android 결제 플러그인 | [GodotGooglePlayBilling 3.3.0](https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/tag/3.3.0) | MIT. Google Billing `9.1.0`; Gradle 옵션으로 포함, 실제 스토어 구매 미검증 |
 | Android 광고 플러그인 | [Poing AdMob 5.1.0](https://github.com/poingstudios/godot-admob-plugin/releases/tag/v5.1.0) | MIT. Google Next-Gen Ads `1.4.0`, UMP `4.0.0`, ConstraintLayout `2.2.0` (Apache-2.0); Gradle 옵션으로 포함 |
-| 게임 서비스 공통 계층 | 0.6.0 (템플릿 내 GDScript) | Service·Mock·어댑터 구현, 실제 계정 기능 미검증 |
+| 게임 서비스 공통 계층 | 0.7.0 (템플릿 내 GDScript) | Service·Mock·어댑터 구현, 실제 계정 기능 미검증 |
 | Android Play Games 플러그인 | [v3.4.0](https://github.com/godot-sdk-integrations/godot-play-game-services/releases/tag/v3.4.0) | MIT. Google `play-services-games-v2:22.1.0` ([약관](https://developers.google.com/terms)), `gson:2.14.0` (Apache-2.0); Gradle 옵션으로 포함, 4.7.2 Debug·Release 기기 로딩 통과, 계정 미검증 |
 | iOS Game Center | 바이너리 없음 | [고정 소스·호환성 기록](docs/DEPENDENCIES.md#게임-서비스-최초-도입-기록--2026-10-01) |
 | CI | GitHub Actions `actions/checkout` v5.0.1 (커밋 고정) | MIT. Godot 4.7.2 Linux 공식 빌드 SHA-256 검증 |
 
-간접 의존성 버전 전체는 [Android Gradle 의존성 목록](docs/ANDROID_SERVICES_DEPENDENCIES.txt)을 참고한다.
+주요 간접 의존성 버전과 전체 목록을 다시 뽑는 방법은 [Android 간접 의존성 요약](docs/DEPENDENCIES.md#android-간접-의존성-요약)을 참고한다.
 Billing SDK용 Kotlin runtime은 `2.2.10`(Apache-2.0)이 적용되며, 기준 템플릿의 Kotlin Gradle plugin은 `2.1.21`을 유지한다.
 
 ## 더 자세히 보기

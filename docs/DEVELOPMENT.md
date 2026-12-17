@@ -8,7 +8,7 @@
 `game/`에 게임 로직만 얹어 여러 모바일 게임을 빠르게 시작하는 공통 템플릿이다.
 광고·결제 SDK는 게임에서 직접 호출하지 않고 Service → 어댑터 계층으로 분리한다. 장르별 시스템, DI 프레임워크, 범용 EventBus는 넣지 않는다.
 
-**현재 상태 (0.6.0):**
+**현재 상태 (0.7.0):**
 - **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB) 배포 프리셋, 시작 시 미완료 구매 동기화.
 - **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
@@ -25,16 +25,16 @@
 | --- | --- | ---: | --- | --- | --- |
 | 엔진 | Godot Engine | 4.7.2 | 전체 | 기준 버전 | 고정 |
 | 언어 | GDScript | 4.7.2 내장 | 전체 | 엔진 내장 | 고정 |
-| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.6.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
+| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.7.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
 | 게임 서비스 | Godot Play Game Services | v3.4.0 | Android | Debug·Release 로딩 통과, 계정 미검증 | 내장, Gradle 옵션 포함 |
 | 결제 | GodotGooglePlayBilling | 3.3.0 | Android | JNI·조회 확인, 실제 구매 미검증 | 내장, Gradle 옵션 포함 |
 | 광고 / 동의 | Poing AdMob | 5.1.0 | Android | UMP 갱신·샘플 광고 기기 확인 | 내장, Gradle 옵션 포함 |
-| 분석 / 리뷰 | 자체 Mock | 0.6.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
+| 분석 / 리뷰 | 자체 Mock | 0.7.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
 | iOS 네이티브 | 바이너리 없음 | N/A | iOS | 미검증 | 없음 |
 
 Godot Engine은 **MIT** 라이선스다([저장소](https://github.com/godotengine/godot), [4.7.2 내려받기](https://godotengine.org/download/archive/4.7.2-stable/), [라이선스 고지](https://godotengine.org/license/)). 4.7.2 Standard와 같은 버전의 export templates를 함께 설치하며, 배포 시 엔진의 제3자 라이선스 고지를 보존해야 한다. 데모 WAV는 자체 생성한 단순 사인파다.
 
-정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v060)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
+정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
 
 ## 아키텍처
 
@@ -148,7 +148,7 @@ Godot은 `GODOT` 환경변수, PATH의 `godot`, macOS 기본 경로(`/Applicatio
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
 4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
 5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
-6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(배포 프리셋에서 자동 제외).
+6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(iOS·스토어·Web 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.
 
 기존 프로젝트 적용과 출처 기록은 [템플릿 적용 절차](template/APPLYING.md)를 따른다.
