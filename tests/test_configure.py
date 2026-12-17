@@ -77,7 +77,7 @@ class ConfigureTests(unittest.TestCase):
         result = self.configure()
         self.assertEqual(result.returncode, 0, result.stderr)
         presets = self.presets.read_bytes()
-        for name in (b'Android', b'iOS', b'Android Google Play', b'Android ONE store', b'Web'):
+        for name in (b'Android', b'iOS', b'Android Google Play', b'Web'):
             self.assertIn(b'name="' + name + b'"', presets)
         project = self.project.read_bytes()
         self.assertNotIn(b'Before sync', project)
@@ -107,12 +107,8 @@ class ConfigureTests(unittest.TestCase):
         self.assertEqual(dict(config['preset.1.options']), {'package/unique_name': '"com.example.probe"'})
         self.assertEqual(config['preset.2']['export_path'], '"build/android/mobile-template.apk"')
         self.assertEqual(config['preset.3.options']['screen/immersive_mode'], 'false')
-        self.assertEqual(config['preset.4']['name'], '"Android ONE store"')
-        self.assertEqual(config['preset.4']['platform'], '"Android"')
-        self.assertEqual(config['preset.4.options']['architectures/x86_64'], 'true')
-        self.assertNotIn('application/app_store_team_id', config['preset.4.options'])
-        self.assertEqual(config['preset.5']['name'], '"Web"')
-        self.assertEqual(config['preset.5']['platform'], '"Web"')
+        self.assertEqual(config['preset.4']['name'], '"Web"')
+        self.assertEqual(config['preset.4']['platform'], '"Web"')
         before = self.presets.read_bytes()
         self.assertEqual(self.configure().returncode, 0)
         self.assertEqual(self.presets.read_bytes(), before)
@@ -156,6 +152,23 @@ class ConfigureTests(unittest.TestCase):
         result = self.assert_rejected_without_writes("REMOVE_ADS.ios=com.example.game.removeads")
         self.assertNotIn(".android=", result.stderr)
 
+    def test_missing_store_preset_copies_android(self):
+        self.presets.write_text(
+            '[preset.0]\nname="iOS"\nplatform="iOS"\n'
+            '[preset.0.options]\napplication/app_store_team_id="TEAM"\n'
+            '[preset.1]\nname="Android"\nplatform="Android"\n'
+            '[preset.1.options]\narchitectures/x86_64=true\n'
+        )
+        result = self.configure()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.presets)
+        self.assertEqual(config['preset.2']['name'], '"Android Google Play"')
+        self.assertEqual(config['preset.2']['platform'], '"Android"')
+        self.assertEqual(config['preset.2.options']['architectures/x86_64'], 'true')
+        self.assertNotIn('application/app_store_team_id', config['preset.2.options'])
+        self.assertEqual(config['preset.3']['name'], '"Web"')
+
     def test_game_scene_with_own_ids_is_configured(self):
         self.use_game_scene()
         self.replace_product_ids()
@@ -164,9 +177,12 @@ class ConfigureTests(unittest.TestCase):
         config = configparser.ConfigParser(interpolation=None)
         config.read(self.presets)
         self.assertEqual(config["preset.0.options"]["package/unique_name"], '"com.mystudio.testgame"')
+        # Google Play preset은 기능 플래그대로 결제·광고·Play Games SDK를 넣는다.
+        for option in ("billing/include_sdk", "ads/include_sdk", "game_services/include_sdk"):
+            self.assertEqual(config["preset.2.options"][option], "true", option)
         # 개발용 Android preset은 데모·진단 장면을 유지하고, iOS·스토어 preset은 demo/를 뺀다.
         self.assertNotIn("demo/*", config["preset.0"]["exclude_filter"])
-        for section in ("preset.1", "preset.2", "preset.3"):
+        for section in ("preset.1", "preset.2"):
             self.assertIn("demo/*", config[section]["exclude_filter"].strip('"').split(","), section)
 
     def test_web_preset_is_threadless_dev_build(self):

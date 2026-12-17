@@ -28,6 +28,6 @@ func _ready() -> void:
 
 ## 보장하지 않는 것
 
-- 로컬 저장은 기기 변조를 막지 못한다. 유료 재화가 중요하다면 `_on_transaction_received()`에서 서버로 토큰을 보내 Google Play Developer API 또는 ONE store 서버 API로 검증한 뒤 `finish_purchase()`를 호출한다.
+- 로컬 저장은 기기 변조를 막지 못한다. 유료 재화가 중요하다면 `_on_transaction_received()`에서 서버로 토큰을 보내 Google Play Developer API로 검증한 뒤 `finish_purchase()`를 호출한다.
 - 구독 만료와 환불 처리는 서버 알림(RTDN 등)이 필요하다.
 - 기기 변경 시 소모성 재화 이전은 클라우드 저장이나 계정 시스템이 필요하다.

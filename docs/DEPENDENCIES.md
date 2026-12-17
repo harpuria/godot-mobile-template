@@ -32,13 +32,11 @@ Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, �
 | Google UMP | 4.0.0 | Android | Ads의 전이 의존성; 갱신 후 광고 자격 확인 |
 | AndroidX ConstraintLayout | 2.2.0 | Android | Apache-2.0; Poing Android exporter 고정 의존성 |
 | Kotlin runtime (전이 의존성) | 2.2.10 | Android | Billing 9.1.0이 요구; Apache-2.0, export·기기 결과는 VALIDATION 참고 |
-| GodotOneStoreIap | Template 0.6.0 소스 | Android (ONE store) | 템플릿 소유 Java 소스, `build.sh`로 로컬 AAR 생성(Git 제외); 컴파일·가짜 SDK 계약만 확인, **Unverified** |
-| ONE store IAP SDK (`com.onestorecorp.sdk:sdk-iap`) | 21.04.00 | Android (ONE store) | Maven Central; 전이 의존성 sdk-auth 1.2.2 → sdk-base 1.2.2; [ONE store SDK 약관](https://m.onestore.co.kr/common/license/ONESTORE_SDK_TERMS.html), 오픈소스 아님 |
 | iOS native plugins | 없음 | iOS | Game Center / IAP / 광고 바이너리 미설치 |
 | GitHub Actions `actions/checkout` | v5.0.1 (`93cb6efe18208431cddfb8368fd83d5badbf9bfd`) | CI | MIT; commit SHA 고정 |
 
-개발용 `Android` preset은 SDK를 포함하지 않는다. `game_services/include_sdk`, `billing/include_sdk`, `billing/onestore_include_sdk`, `ads/include_sdk`는 모두 false다.
-스토어 preset(`Android Google Play`, `Android ONE store`)은 configure가 기능 플래그에 맞춰 SDK를 포함한다. ONE store preset은 Google Billing·Play Games를 넣지 않는다.
+개발용 `Android` preset은 SDK를 포함하지 않는다. `game_services/include_sdk`, `billing/include_sdk`, `ads/include_sdk`는 모두 false다.
+스토어 preset(`Android Google Play`)은 configure가 기능 플래그에 맞춰 SDK를 포함한다.
 기능별 native gate도 false다. 설치·빌드·샘플 광고 검증을 실제 스토어 구매/계정 인증 완료로 확대 해석하지 않는다.
 운영 ID·서명·비밀은 Git 밖에서 관리한다. [설정과 API 계약](ANDROID_SERVICES.md).
 
@@ -96,6 +94,8 @@ Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, �
 
 ### ONE store IAP — 2026-11-04
 
+**2026-12-17 템플릿에서 제거했다.** 아래는 당시 도입 기록이며, 소스는 `v0.6.0` 태그에 남아 있다.
+
 - 공식 SDK: [ONE-store/onestore_iap_release](https://github.com/ONE-store/onestore_iap_release)(샘플은 Apache-2.0)가 안내하는 `com.onestorecorp.sdk:sdk-iap:21.04.00`. Maven Central에서 해결하므로 별도 저장소를 추가하지 않는다.
 - SHA-256: `sdk-iap-21.04.00.aar` `608777efe504c99956f51f7714e528ba35bd8cc41f865681d6da353b48c437ec`,
   `sdk-auth-1.2.2.aar` `410adca2d7f747a6b131e0bc0708c4fc1cb3acefc115f06c716a83246dce11ac`,
@@ -103,7 +103,7 @@ Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, �
 - SDK manifest: min SDK 16, `ProxyActivity`, IAP API v7. 권한을 추가하지 않는다.
 - 공식 Godot 플러그인이 없어 `native/android/onestore_iap/`에 Godot plugin v2 Java 소스를 작성했다. GodotGooglePlayBilling 3.3.0 JNI 계약을 그대로 제공하고, 로그인은 deprecated된 `launchLoginFlowAsync` 대신 sdk-auth의 `GaaSignInClient`를 쓴다.
 - 컴파일 검사: JDK 21 `javac --release 17`, Godot `org.godotengine:godot:4.7.2.stable` AAR(SHA-256 `8791eecfe7c96a4de2d188a0bccfe9b83b92589a5a6825847473416a990e8629`)의 classes, SDK 세 개, Android API stub. 경고는 Godot AAR의 Kotlin metadata 누락뿐이다.
-- 기기·ONE store sandbox 결제는 하지 않았다. 검증 전에는 AAR를 커밋하지 않고 `android_native_verified`를 운영 빌드에서 열지 않는다. 절차: [ONESTORE.md](ONESTORE.md).
+- 기기·ONE store sandbox 결제는 하지 않았다. 검증 전에는 AAR를 커밋하지 않고 `android_native_verified`를 운영 빌드에서 열지 않는다.
 
 ## 다음 Native BOM 후보 — 아직 설치하지 않음
 

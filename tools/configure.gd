@@ -1,5 +1,5 @@
 ## 공개 config를 Godot 프로젝트 및 export preset에 동기화하는 개발 도구이다.
-## 개발용 Android/iOS/Web preset과 스토어 배포 preset(Google Play AAB, ONE store APK)을 함께 관리한다.
+## 개발용 Android/iOS/Web preset과 스토어 배포 preset(Google Play AAB)을 함께 관리한다.
 extends SceneTree
 
 const DEMO_SCENE := "res://demo/main.tscn"
@@ -16,7 +16,6 @@ const PLACEHOLDER_DOMAIN := "com.example"
 ## 스토어 preset 이름 → 배포 설정. 이름이 preset 식별자이므로 바꾸지 않는다.
 const STORE_PRESETS := {
 	"Android Google Play": {"store": "google_play", "export_format": 1, "export_path": "build/android/game-google-play.aab"},
-	"Android ONE store": {"store": "onestore", "export_format": 0, "export_path": "build/android/game-onestore.apk"},
 }
 
 ## 개발 전용 Web preset. 같은 Wi-Fi의 휴대폰 브라우저로 빠르게 플레이해 보는 용도이며 스토어 배포물이 아니다.
@@ -195,7 +194,6 @@ func _add_store(presets: ConfigFile, preset_name: String, target: String, androi
 ## Gradle·배포 형식·SDK 포함 여부를 기능 플래그와 스토어 정책에 맞춘다.
 func _apply_store(presets: ConfigFile, section: String, store: Dictionary, exclude: String) -> void:
 	var options := section + ".options"
-	var google: bool = store.store == "google_play"
 	presets.set_value(section, "runnable", false)
 	presets.set_value(section, "custom_features", store.store)
 	presets.set_value(section, "export_filter", "all_resources")
@@ -205,11 +203,9 @@ func _apply_store(presets: ConfigFile, section: String, store: Dictionary, exclu
 	presets.set_value(section, "script_export_mode", 2)
 	presets.set_value(options, "gradle_build/use_gradle_build", true)
 	presets.set_value(options, "gradle_build/export_format", store.export_format)
-	# ONE store 배포물에는 Google Play Billing·Play Games를 넣지 않는다.
-	presets.set_value(options, "billing/include_sdk", google and _feature("iap"))
-	presets.set_value(options, "billing/onestore_include_sdk", not google and _feature("iap"))
+	presets.set_value(options, "billing/include_sdk", _feature("iap"))
 	presets.set_value(options, "ads/include_sdk", _feature("ads"))
-	presets.set_value(options, "game_services/include_sdk", google and _feature("game_services"))
+	presets.set_value(options, "game_services/include_sdk", _feature("game_services"))
 
 func _feature(feature: String) -> bool:
 	return bool(_config.get_value("features", feature + "_enabled", false))
@@ -228,12 +224,12 @@ func _placeholder_ids() -> Array[String]:
 	if not parsed is Dictionary:
 		found.append("config/products.json is not a JSON object")
 		return found
-	var overrides := {"android": _billing_override("android_product_ids"), "onestore": _billing_override("onestore_product_ids")}
+	var overrides := {"android": _billing_override("android_product_ids")}
 	for logical_id in parsed:
 		var product: Variant = parsed[logical_id]
 		if not product is Dictionary:
 			continue
-		for store in ["android", "onestore", "ios"]:
+		for store in ["android", "ios"]:
 			var override: Dictionary = overrides.get(store, {})
 			var value := str(override.get(logical_id, product.get(store, "")))
 			if _is_placeholder(value):

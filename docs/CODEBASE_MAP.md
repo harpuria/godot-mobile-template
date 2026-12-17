@@ -12,7 +12,7 @@ project.godot
        ├─ pgs_probe export feature → demo/probes/android_game_services_probe.tscn (기기 진단)
        ├─ config의 app/init_script → before_app_initialize() (게임 hook, 기본 비어 있음)
        ├─ App.initialize()
-       │    ├─ 방향 설정 및 서비스/Adapter 생성 (스토어: GameConfig.store() — custom feature onestore)
+       │    ├─ 방향 설정 및 서비스/Adapter 생성 (스토어: GameConfig.store())
        │    ├─ Android native 결제는 시작 시 미완료 구매를 조용히 sync
        │    └─ SaveManager.load_slot() → initialized 신호
        ├─ 저장 load 실패 시 ui/popup/save_recovery_popup.gd (다시 시도 / 새로 시작) 대기
@@ -48,9 +48,8 @@ project.godot
 | Android 결제·광고·동의 | `docs/ANDROID_SERVICES.md`, `services/billing/android_billing_adapter.gd`, `services/ads/android_admob_adapter.gd`, `services/privacy/android_admob_privacy_adapter.gd` |
 | Android 결제·광고 export | `addons/android_services/plugin.gd`, `addons/android_services/manifest.json`; JNI 계약 검사는 `core/platform/android_plugin.gd` |
 | Android Play Games export·기기 진단 | `docs/ANDROID_PLAY_GAMES.md`, `addons/play_game_services/plugin.gd`, `demo/probes/android_game_services_probe.gd` |
-| 상품 ID·타입 변경 | `config/products.json`(`android`, `onestore`, `ios`); 매핑은 `GameConfig.store_product_id()`. 템플릿 검사용 상품은 `tests/fixtures/products.json`이라 게임 상품을 바꿔도 손대지 않음 |
+| 상품 ID·타입 변경 | `config/products.json`(`android`, `ios`); 매핑은 `GameConfig.store_product_id()`. 템플릿 검사용 상품은 `tests/fixtures/products.json`이라 게임 상품을 바꿔도 손대지 않음 |
 | 구매 지급·중복 방지 구현 | `examples/purchase_ledger/`를 `game/`으로 복사; 검사는 `tests/purchase_ledger_checks.gd` |
-| ONE store 결제 | `docs/ONESTORE.md`, `services/billing/onestore_billing_adapter.gd`, `native/android/onestore_iap/` |
 | 스토어 배포·export preset | `docs/STORE_RELEASE.md`, `tools/configure.gd`, `export_presets.cfg` |
 | AI 편집기 연결·MCP 교체 | `addons/godot_ai/`, `.codex/config.toml`, `.mcp.json` 및 [연결 절차](DEVELOPMENT.md#godot-mcp) |
 | CI·문서 링크·버전 표기 검사 | `.github/workflows/ci.yml`(`game/tests/game_tests.tscn`이 있으면 함께 실행), `tools/check_docs.py`(링크와 `GameConfig.ENGINE_VERSION`·`TEMPLATE_VERSION` 대비 CI·README·project.godot 표기) |
@@ -59,17 +58,17 @@ project.godot
 | 앱 이름·버전·패키지·방향 | `config/game.cfg`, `tools/configure.gd` |
 | 동작 예제·회귀 검사 | `demo/demo.gd`, `demo/transition_demo.gd`, `tests/integration.gd`, `tests/fixtures/` |
 
-`scenes/`에는 진입점 bootstrap만 있습니다. `demo/`는 템플릿 데모·전환 확인 화면, 기기 진단 장면(`demo/probes/`)과 테스트 음원이며 통합 검사와 진단 preset이 사용하므로 새 게임에서도 유지합니다. `main_scene`이 게임 장면이면 configure가 iOS·스토어 preset에서 `demo/*`를 뺍니다. `docs/template/`은 템플릿 자체의 적용 절차·변경 기록·검증 기록이며 게임 문서가 아닙니다(지난 계획 문서는 `docs/template/history/`). `addons/play_game_services/`와 `addons/android_services/`는 고정 Android AAR·라이선스·export 연결을 소유합니다. `examples/`는 게임이 복사해 쓰는 레퍼런스, `native/`는 템플릿이 소유한 native 플러그인 소스이며 둘 다 export에서 제외됩니다.
+`scenes/`에는 진입점 bootstrap만 있습니다. `demo/`는 템플릿 데모·전환 확인 화면, 기기 진단 장면(`demo/probes/`)과 테스트 음원이며 통합 검사와 진단 preset이 사용하므로 새 게임에서도 유지합니다. `main_scene`이 게임 장면이면 configure가 iOS·스토어 preset에서 `demo/*`를 뺍니다. `docs/template/`은 템플릿 자체의 적용 절차·변경 기록·검증 기록이며 게임 문서가 아닙니다(지난 계획 문서는 `docs/template/history/`). `addons/play_game_services/`와 `addons/android_services/`는 고정 Android AAR·라이선스·export 연결을 소유합니다. `examples/`는 게임이 복사해 쓰는 레퍼런스, `native/`는 템플릿이 소유한 native 플러그인 소스 위치(현재 없음)이며 둘 다 export에서 제외됩니다.
 
 ## 설정을 바꿀 때
 
 - **런타임 설정:** `GameConfig`가 `config/game.cfg`와 `config/products.json`을 시작 시 `load_config()`로 읽습니다. feature flag와 서비스 mode를 바꾼 후 앱을 재시작하세요. 템플릿 통합 검사는 시작할 때 `GameConfig.load_config()`로 `tests/fixtures/game.cfg`·`products.json`을 읽어 게임 설정과 로컬 build 설정을 쓰지 않습니다.
 - **게임 서비스:** `features/game_services_enabled`, `game_services`의 논리 ID Dictionary·timeout·플랫폼별 `*_native_verified`가 App → Service/Adapter에 전달됩니다. Android AAR는 export opt-in이며 플랫폼 gate는 기본 false입니다. ID의 플랫폼 키는 소문자 `android`, `ios`입니다.
 - **Android 설정 전파:** exporter가 `config/game_services.local.cfg`의 허용된 ID·mode·gate만 `config/game_services.build.cfg`로 주입하고 GameConfig가 이를 읽습니다. `android_mode=native`로 다른 서비스 mode와 독립적으로 native를 선택합니다. Android Gradle preset의 `game_services/include_sdk=true`가 필요합니다.
-- **Android 결제·광고 설정 전파:** `addons/android_services/plugin.gd`가 `config/android.local.cfg`의 billing/ads/privacy whitelist만 `android_services.build.cfg`로 주입합니다. App이 기능별 `android_mode`와 `android_native_verified`로 어댑터를 선택합니다. SDK 포함은 `billing/include_sdk`, `billing/onestore_include_sdk`, `ads/include_sdk`이며 개발용 preset은 모두 false입니다. 두 결제 SDK는 한 preset에 함께 넣을 수 없습니다.
-- **스토어 구분:** `GameConfig.store()`는 iOS면 `app_store`, export custom feature `onestore`가 있으면 `onestore`, 그 외 `google_play`입니다. App은 ONE store에서 `OneStoreBillingAdapter`를 선택하고 BillingService는 해당 스토어의 상품 ID를 씁니다.
+- **Android 결제·광고 설정 전파:** `addons/android_services/plugin.gd`가 `config/android.local.cfg`의 billing/ads/privacy whitelist만 `android_services.build.cfg`로 주입합니다. App이 기능별 `android_mode`와 `android_native_verified`로 어댑터를 선택합니다. SDK 포함은 `billing/include_sdk`, `ads/include_sdk`이며 개발용 preset은 모두 false입니다.
+- **스토어 구분:** `GameConfig.store()`는 iOS면 `app_store`, 그 외 `google_play`입니다. BillingService는 해당 스토어의 상품 ID를 씁니다.
 - **추가 공개 API:** `App.billing.query_products()`, `transaction_received`, `purchase_pending`, `finish_purchase(token)`, `get_unfinished_transactions()`는 수신·검증·스토어 완료를 분리합니다. `App.privacy.can_request_ads()`는 광고 자격이며 분석 동의인 `can_use_services()`와 별도입니다. 계약은 `docs/ANDROID_SERVICES.md`를 따릅니다.
-- **프로젝트·export 설정:** 앱 이름·버전·build_number·package/bundle·orientation·pixel_art·main_scene·기능 플래그를 바꾸면 `tools/configure.gd`를 실행해 `project.godot`와 모든 Android/iOS preset에 반영합니다. 가로·세로 고정 방향이면 기본 화면과 창 크기의 가로·세로도 그 방향에 맞춥니다. 스토어 preset(`Android Google Play`, `Android ONE store`)과 개발 전용 `Web` preset이 없으면 만들고 Gradle·SDK 포함·데모 제외 filter를 맞춥니다. 기본·스토어 preset은 이름과 플랫폼으로 찾고, 진단(`probe`) preset은 보존합니다. `main_scene`이 데모가 아닌데 패키지·번들 ID나 결제를 켠 경우의 상품 ID(로컬 override 반영)가 `com.example`로 시작하면 아무 파일도 바꾸지 않고 종료 코드 1로 끝납니다. 실행 후 diff를 확인하세요. CI가 커밋된 결과와 재실행 결과의 차이를 검사합니다.
+- **프로젝트·export 설정:** 앱 이름·버전·build_number·package/bundle·orientation·pixel_art·main_scene·기능 플래그를 바꾸면 `tools/configure.gd`를 실행해 `project.godot`와 모든 Android/iOS preset에 반영합니다. 가로·세로 고정 방향이면 기본 화면과 창 크기의 가로·세로도 그 방향에 맞춥니다. 스토어 preset(`Android Google Play`)과 개발 전용 `Web` preset이 없으면 만들고 Gradle·SDK 포함·데모 제외 filter를 맞춥니다. 기본·스토어 preset은 이름과 플랫폼으로 찾고, 진단(`probe`) preset은 보존합니다. `main_scene`이 데모가 아닌데 패키지·번들 ID나 결제를 켠 경우의 상품 ID(로컬 override 반영)가 `com.example`로 시작하면 아무 파일도 바꾸지 않고 종료 코드 1로 끝납니다. 실행 후 diff를 확인하세요. CI가 커밋된 결과와 재실행 결과의 차이를 검사합니다.
 
 - **로컬 빌드 환경:** JDK/SDK 경로는 Godot Editor Settings, signing은 로컬 export 자격 증명에서 관리합니다. 로컬 파일은 해당 exporter가 허용한 키만 빌드에 주입합니다. 일반 실행에서 임의의 local 파일을 자동 병합하지 않습니다.
 
@@ -111,7 +110,7 @@ python3 tools/check_docs.py
 
 기본 통합 검사는 `tests/fixtures/game.cfg`·`products.json`의 검사 전용 설정으로 실행하는 Desktop debug Mock 시나리오입니다. 게임의 `config/`를 읽지 않으므로 기능·상품·업적 ID를 게임에 맞춰 바꾼 뒤에도 검사나 fixture를 고치지 않고 통과해야 합니다. 전체 실행은 120초, 장면 전환 대기는 5초가 상한이며 넘으면 멈추지 않고 FAIL로 끝납니다. 테스트 저장은 임시 경로에 격리됩니다. 종료 코드, `INTEGRATION` 완료 요약의 실패 0건, script/parse error 부재를 함께 확인합니다. `--native`는 SDK 미설치 실패 경로를 검사하며 실제 스토어 테스트가 아닙니다. 게임 스켈레톤 검사는 `GAME TESTS` 요약의 실패 0건을 확인합니다. 게임이 복사한 검사는 `res://game/tests/game_tests.tscn`으로 실행하며, CI는 이 파일이 있으면 자동으로 실행합니다. `tools/new_game.sh`를 바꿨다면 템플릿 복사본에서 실행해 보세요(CI의 `New game script` 단계와 같음).
 
-Android 결제·광고·UMP·ONE store의 가짜 SDK 계약은 `tests/android_services_checks.gd`, 구매 지급 예제는 `tests/purchase_ledger_checks.gd`가 기본 검사에 포함됩니다. 세 SDK 동시 기기 검사는 `android_services_probe` feature와 `demo/probes/android_services_probe.tscn`을 사용합니다. 빌드·기기 절차는 `docs/ANDROID_SERVICES.md`, 실제 증거는 `docs/template/VALIDATION.md`를 따릅니다.
+Android 결제·광고·UMP의 가짜 SDK 계약은 `tests/android_services_checks.gd`, 구매 지급 예제는 `tests/purchase_ledger_checks.gd`가 기본 검사에 포함됩니다. 세 SDK 동시 기기 검사는 `android_services_probe` feature와 `demo/probes/android_services_probe.tscn`을 사용합니다. 빌드·기기 절차는 `docs/ANDROID_SERVICES.md`, 실제 증거는 `docs/template/VALIDATION.md`를 따릅니다.
 
 ## 필요한 문서만 추가로 읽기
 
@@ -120,6 +119,6 @@ Android 결제·광고·UMP·ONE store의 가짜 SDK 계약은 `tests/android_se
 - 템플릿 기능의 기존 검증 범위 판단·새 결과 기록: [template/VALIDATION.md](template/VALIDATION.md). 실행 환경·날짜와 직접 검증/사용자 보고를 구분하세요. 파생 게임의 검증은 게임 프로젝트의 문서(예: `docs/VALIDATION.md`, `docs/PLAYTEST_NOTES.md`)에 따로 기록합니다.
 - 새 게임에 적용·버전 업데이트: [template/APPLYING.md](template/APPLYING.md), [template/CHANGELOG.md](template/CHANGELOG.md).
 - 처음 실행·새 게임 생성: [README.md](../README.md). 상세 설정·API·플랫폼 export: [DEVELOPMENT.md](DEVELOPMENT.md).
-- 스토어 제출 준비: [STORE_RELEASE.md](STORE_RELEASE.md). ONE store 결제: [ONESTORE.md](ONESTORE.md).
+- 스토어 제출 준비: [STORE_RELEASE.md](STORE_RELEASE.md).
 
 파일 이동, 진입 흐름, 공개 접근 API, 설정 반영 방식 또는 검증 명령을 바꾸면 같은 변경에서 이 지도를 갱신합니다. 정책과 dependency 버전, 테스트 결과 전문은 각 담당 문서에 유지합니다.

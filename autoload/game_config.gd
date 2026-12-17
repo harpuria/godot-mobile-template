@@ -46,7 +46,7 @@ func _apply_build_overrides() -> void:
 	var android_config := ConfigFile.new()
 	if android_config.load("res://config/android_services.build.cfg") == OK:
 		var allowed := {
-			"billing": ["android_mode", "android_native_verified", "timeout_seconds", "android_product_ids", "onestore_product_ids", "onestore_public_key"],
+			"billing": ["android_mode", "android_native_verified", "timeout_seconds", "android_product_ids"],
 			"ads": ["android_mode", "android_native_verified", "use_test_ads", "android_app_id", "rewarded_unit_id", "interstitial_unit_id", "test_device_ids", "retry_seconds"],
 			"privacy": ["tag_for_under_age_of_consent"],
 		}
@@ -63,26 +63,20 @@ func value(section: String, key: String, fallback: Variant = null) -> Variant:
 func enabled(feature: String) -> bool:
 	return bool(value("features", feature + "_enabled", false))
 
-## 현재 빌드의 배포 스토어(google_play, onestore, app_store)를 반환한다.
-## Android 스토어는 export preset의 custom feature `onestore`로 구분한다.
+## 현재 빌드의 배포 스토어(google_play, app_store)를 반환한다.
 func store() -> String:
 	if not store_override.is_empty():
 		return store_override
 	if MobilePlatform.current() == "iOS":
 		return "app_store"
-	return "onestore" if OS.has_feature("onestore") else "google_play"
+	return "google_play"
 
 ## logical 상품의 스토어별 ID를 반환한다. 로컬 override가 products.json보다 우선한다.
-## ONE store는 `onestore` 키가 없으면 Google Play ID로 대체하지 않고 빈 값을 반환한다.
 func store_product_id(logical_id: String, target_store: String = "") -> String:
 	var selected := store() if target_store.is_empty() else target_store
 	var product: Dictionary = products.get(logical_id, {})
-	match selected:
-		"app_store":
-			return str(product.get("ios", ""))
-		"onestore":
-			var onestore: Dictionary = value("billing", "onestore_product_ids", {})
-			return str(onestore.get(logical_id, product.get("onestore", "")))
+	if selected == "app_store":
+		return str(product.get("ios", ""))
 	var android: Dictionary = value("billing", "android_product_ids", {})
 	return str(android.get(logical_id, product.get("android", "")))
 

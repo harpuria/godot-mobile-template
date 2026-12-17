@@ -31,5 +31,3 @@ client_secret*.json
 *service-account*.json
 .DS_Store
 
-# 로컬에서 빌드하는 미검증 ONE store 플러그인 AAR
-/addons/android_services/onestore/bin/

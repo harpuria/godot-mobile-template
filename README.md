@@ -10,7 +10,7 @@ Template Version: 0.6.0
 저장, 설정, 오디오, 화면 전환 같은 공통 기능을 제공하며 게임 코드는 `game/`에 작성한다.
 
 - **개발·테스트:** 데스크톱·모바일 디버그 환경에서 Mock 광고·결제·게임 서비스를 바로 테스트할 수 있다.
-- **Android:** Google Play Games·Billing·AdMob·UMP 플러그인을 고정 버전으로 내장하고, Google Play(AAB)·ONE store(APK) 배포 프리셋을 제공한다. ONE store 결제 플러그인은 소스만 포함한다(실기기 미검증).
+- **Android:** Google Play Games·Billing·AdMob·UMP 플러그인을 고정 버전으로 내장하고, Google Play(AAB) 배포 프리셋을 제공한다.
 - **iOS:** 기본 내보내기 프리셋만 있으며 네이티브 결제·광고·Game Center 플러그인은 아직 없다.
 - 실제 검증 범위와 남은 항목은 [검증 기록](docs/template/VALIDATION.md)에 정리했다.
 
@@ -108,10 +108,10 @@ allow_mobile_debug_mocks=true
 
 출시 전에는 [스토어 배포 안내](docs/STORE_RELEASE.md)의 점검표를 따른다.
 
-- `config/game.cfg`의 `build_number`를 올리고 `tools/configure.gd`를 실행하면 `Android Google Play`(AAB), `Android ONE store`(APK), `iOS` 프리셋이 갱신된다. `Web` 프리셋은 휴대폰 브라우저 확인용 개발 전용이며 스토어에 올리지 않는다.
+- `config/game.cfg`의 `build_number`를 올리고 `tools/configure.gd`를 실행하면 `Android Google Play`(AAB), `iOS` 프리셋이 갱신된다. `Web` 프리셋은 휴대폰 브라우저 확인용 개발 전용이며 스토어에 올리지 않는다.
 - `main_scene`을 게임 장면으로 바꾸면 배포 프리셋에서 데모 파일이 빠진다.
 - 구매 지급과 중복 방지는 [구매 처리 예제](examples/purchase_ledger/README.md)를 `game/`에 복사해 구현한다.
-- iOS는 네이티브 결제·광고 플러그인이 없어 수익화 게임을 아직 출시할 수 없다. ONE store 배포용 AAR은 [ONE store 연동 안내](docs/ONESTORE.md)를 보고 로컬에서 빌드한다.
+- iOS는 네이티브 결제·광고 플러그인이 없어 수익화 게임을 아직 출시할 수 없다.
 
 ## 잘 안 될 때
 
@@ -137,7 +137,6 @@ allow_mobile_debug_mocks=true
 | Android 광고 플러그인 | [Poing AdMob 5.1.0](https://github.com/poingstudios/godot-admob-plugin/releases/tag/v5.1.0) | MIT. Google Next-Gen Ads `1.4.0`, UMP `4.0.0`, ConstraintLayout `2.2.0` (Apache-2.0); Gradle 옵션으로 포함 |
 | 게임 서비스 공통 계층 | 0.6.0 (템플릿 내 GDScript) | Service·Mock·어댑터 구현, 실제 계정 기능 미검증 |
 | Android Play Games 플러그인 | [v3.4.0](https://github.com/godot-sdk-integrations/godot-play-game-services/releases/tag/v3.4.0) | MIT. Google `play-services-games-v2:22.1.0` ([약관](https://developers.google.com/terms)), `gson:2.14.0` (Apache-2.0); Gradle 옵션으로 포함, 4.7.2 Debug·Release 기기 로딩 통과, 계정 미검증 |
-| ONE store 결제 | 템플릿 내 `GodotOneStoreIap` 소스 (로컬 빌드, AAR Git 제외) | ONE store IAP SDK `21.04.00`, `sdk-auth`·`sdk-base` `1.2.2` ([ONE store SDK 약관](https://m.onestore.co.kr/common/license/ONESTORE_SDK_TERMS.html)); 기기 미검증 |
 | iOS Game Center | 바이너리 없음 | [고정 소스·호환성 기록](docs/DEPENDENCIES.md#게임-서비스-최초-도입-기록--2026-10-01) |
 | CI | GitHub Actions `actions/checkout` v5.0.1 (커밋 고정) | MIT. Godot 4.7.2 Linux 공식 빌드 SHA-256 검증 |
 
@@ -155,8 +154,7 @@ Billing SDK용 Kotlin runtime은 `2.2.10`(Apache-2.0)이 적용되며, 기준 �
 - [Android 결제·광고·동의](docs/ANDROID_SERVICES.md): 고정 SDK, 로컬 설정, 구매 계약, 샘플 광고 진단
 - [게임 서비스 안내](docs/GAME_SERVICES.md): 로그인·업적·리더보드 API, Mock·네이티브 연동 요건
 - [Android Play Games 설정](docs/ANDROID_PLAY_GAMES.md): Gradle 진단 빌드, Console ID·OAuth·테스터, 실기기 검증
-- [ONE store 연동](docs/ONESTORE.md): 플러그인 빌드, 설정, 기기 검증 항목
-- [스토어 배포 안내](docs/STORE_RELEASE.md): Google Play·App Store·ONE store 요건, 배포 프리셋, 출시 점검표
+- [스토어 배포 안내](docs/STORE_RELEASE.md): Google Play·App Store 요건, 배포 프리셋, 출시 점검표
 
 **템플릿 관리·설계 참고**
 - [템플릿 적용 절차](docs/template/APPLYING.md): 새 게임 적용, 출처 기록, 버전 업데이트

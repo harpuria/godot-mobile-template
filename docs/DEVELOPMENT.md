@@ -9,8 +9,8 @@
 광고·결제 SDK는 게임에서 직접 호출하지 않고 Service → 어댑터 계층으로 분리한다. 장르별 시스템, DI 프레임워크, 범용 EventBus는 넣지 않는다.
 
 **현재 상태 (0.6.0):**
-- **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB)·ONE store(APK) 배포 프리셋, 시작 시 미완료 구매 동기화, ONE store 결제 플러그인 소스.
-- **미검증·미지원:** Play Console 실제 상품·계정 기능, ONE store 실기기 결제, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
+- **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB) 배포 프리셋, 시작 시 미완료 구매 동기화.
+- **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
 ## 요구 사항
 
@@ -28,7 +28,6 @@
 | 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.6.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
 | 게임 서비스 | Godot Play Game Services | v3.4.0 | Android | Debug·Release 로딩 통과, 계정 미검증 | 내장, Gradle 옵션 포함 |
 | 결제 | GodotGooglePlayBilling | 3.3.0 | Android | JNI·조회 확인, 실제 구매 미검증 | 내장, Gradle 옵션 포함 |
-| 결제 | GodotOneStoreIap (소스) + ONE store IAP SDK | 21.04.00 | Android (ONE store) | 컴파일·가짜 SDK 계약만 확인 | 소스 포함, 로컬 빌드 |
 | 광고 / 동의 | Poing AdMob | 5.1.0 | Android | UMP 갱신·샘플 광고 기기 확인 | 내장, Gradle 옵션 포함 |
 | 분석 / 리뷰 | 자체 Mock | 0.6.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
 | iOS 네이티브 | 바이너리 없음 | N/A | iOS | 미검증 | 없음 |
@@ -44,7 +43,7 @@ Game (game/)
     ↓
 Service (App.ads / App.billing / App.analytics / App.privacy / App.review / App.game_services)
     ↓
-Adapter (Mock / unavailable / Android native / ONE store)
+Adapter (Mock / unavailable / Android native)
     ↓
 Godot Plugin / Native SDK (Android Gradle 옵션 포함)
 ```
@@ -58,14 +57,14 @@ Godot Plugin / Native SDK (Android Gradle 옵션 포함)
 ## 디렉터리 구조
 
 ```text
-addons/                 고정 Android GPGS·Billing·AdMob AAR와 내보내기 연결, ONE store AAR 로컬 출력 위치
+addons/                 고정 Android GPGS·Billing·AdMob AAR와 내보내기 연결
 autoload/               App, GameConfig, SaveManager, Settings, AudioManager, SceneManager
 core/
   logging/              개발 로그
   platform/             플랫폼 구분, 기본 진동
   storage/              JSON 파일 입출력
 services/
-  ads/ billing/         Service, Android·ONE store 어댑터, Mock
+  ads/ billing/         Service, Android 어댑터, Mock
   game_services/        로그인·업적·리더보드 Service, Android·iOS 어댑터, Mock
   analytics/ privacy/ review/
 ui/
@@ -77,7 +76,7 @@ scenes/                 bootstrap(초기화 훅)
 demo/                   데모(main) 화면, 전환 확인 화면, probes/ Android 진단, assets/ 테스트 음원
 game/                   게임별 코드·저장 구조 (초기에는 README만 존재)
 examples/               game/에 복사해 쓰는 레퍼런스(게임 스켈레톤, 구매 처리). 내보내기 제외
-native/                 템플릿 소유 네이티브 플러그인 소스(ONE store). 내보내기 제외
+native/                 템플릿 소유 네이티브 플러그인 소스 위치(현재 없음). 내보내기 제외
 config/                 game.cfg, products.json
 tests/                  실제 SceneTree 통합 검사, fixtures/ 검사용 스크립트
 tools/                  새 게임 시작(new_game.sh), 설정 동기화(configure.gd), 문서 링크·버전 표기 검사(check_docs.py)
@@ -179,10 +178,10 @@ func _on_purchase(product_id: String, transaction: Dictionary) -> void:
 | `services` | `mode`(`mock` 또는 `native`), `allow_mobile_debug_mocks` |
 | `save` | `autosave_seconds`(기본 30초), `recovery_popup`(기본 `true`) |
 | `ads` | `android_mode`, `android_native_verified`, `use_test_ads`, `test_device_ids`, `retry_seconds`, Android/iOS App ID, 보상형·전면·배너 단위 ID |
-| `billing` | `android_mode`, `android_native_verified`, `timeout_seconds`, `android_product_ids`, `onestore_product_ids`, `onestore_public_key` |
+| `billing` | `android_mode`, `android_native_verified`, `timeout_seconds`, `android_product_ids` |
 | `privacy` | `tag_for_under_age_of_consent` |
 | `game_services` | `android_game_id`, `android_mode`, `android_native_verified`, `ios_native_verified`, `timeout_seconds`, `leaderboard_ids`, `achievement_ids` |
-| `products.json` | 논리 ID → `type`, `android`, `onestore`, `ios` |
+| `products.json` | 논리 ID → `type`, `android`, `ios` |
 
 운영 ID와 공개 키는 Git에서 제외되는 `config/android.local.cfg`, `config/game_services.local.cfg`에 둔다. 내보내기 시 허용된 키만 빌드에 주입한다.
 `orientation`은 `portrait`(기본값, 세로 고정), `landscape`, `sensor`, `sensor_portrait`, `sensor_landscape` 중 하나를 쓴다. 가로 고정(`landscape`·`sensor_landscape`)이면 configure가 기본 화면(720×1280)과 데스크톱 창(450×800)의 가로·세로 값을 바꿔 1280×720·800×450으로 맞추고, 세로 고정으로 돌아가면 다시 바꾼다. 값 자체는 유지하므로 게임이 정한 해상도는 그대로다. `sensor`는 크기를 바꾸지 않는다.
@@ -193,7 +192,7 @@ godot --headless --path . --script res://tools/configure.gd
 ```
 
 - 이름·버전·화면 방향(가로·세로 고정이면 화면 크기 포함)·픽셀 아트 설정을 `project.godot`에, 패키지/번들 ID·버전·`build_number`를 모든 Android·iOS 프리셋에 반영한다.
-- `Android Google Play`(AAB)·`Android ONE store`(APK) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
+- `Android Google Play`(AAB) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
 - 개발 전용 `Web` 프리셋(스레드 없음, 모바일용 ETC2/ASTC 텍스처 포함)을 맞춘다([휴대폰 브라우저로 확인하기](#휴대폰-브라우저로-확인하기-web-개발-전용)).
 - 서명 설정과 진단(`probe`) 프리셋은 건드리지 않는다. 기존 `export_presets.cfg` 파싱에 실패하면 파일을 덮어쓰지 않고 종료한다.
 - 스토어 제출마다 `build_number`를 올리고 다시 실행한다([STORE_RELEASE.md](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
@@ -264,7 +263,7 @@ App.billing.purchase("REMOVE_ADS")
 App.billing.restore_purchases()
 ```
 
-상품 타입은 `consumable`, `non_consumable`, `subscription`이다. 게임은 논리 ID만 넘기고, 서비스가 현재 스토어(`GameConfig.store()`: `google_play` / `onestore` / `app_store`)의 상품 ID로 매핑한다. 구매·복원은 한 번에 하나씩만 진행하며 없는 상품은 `invalid_product`로 실패한다.
+상품 타입은 `consumable`, `non_consumable`, `subscription`이다. 게임은 논리 ID만 넘기고, 서비스가 현재 스토어(`GameConfig.store()`: `google_play` / `app_store`)의 상품 ID로 매핑한다. 구매·복원은 한 번에 하나씩만 진행하며 없는 상품은 `invalid_product`로 실패한다.
 
 - 신호: `purchase_completed(product_id, transaction)`, `purchase_cancelled(product_id)`, `purchase_failed(product_id, reason)`, `restore_completed(transactions)`, `restore_failed(reason)`.
 - **Mock:** 거래 Dictionary에 `transaction_id`, `product_id`, `store_id`, `type`, `mock=true`가 담긴다. Mock 복원은 **현재 실행 세션**의 비소모성·구독 상품만 반환한다.
@@ -332,11 +331,10 @@ mkdir -p build/android build/ios
 godot --headless --path . --script res://tools/configure.gd
 godot --headless --path . --export-debug Android build/android/game.apk
 godot --headless --path . --export-release 'Android Google Play' build/android/game-google-play.aab
-godot --headless --path . --export-release 'Android ONE store' build/android/game-onestore.apk
 godot --headless --path . --export-debug iOS build/ios/game.zip
 ```
 
-- `Android`는 개발용 APK(Gradle 미사용), 스토어 업로드는 `Android Google Play`(AAB)·`Android ONE store`(APK, Android Build Template 필요)를 쓴다. iOS 릴리스는 Xcode 서명·Archive까지 마쳐야 한다.
+- `Android`는 개발용 APK(Gradle 미사용), 스토어 업로드는 `Android Google Play`(AAB, Android Build Template 필요)를 쓴다. iOS 릴리스는 Xcode 서명·Archive까지 마쳐야 한다.
 - 패키지에 `config/game.cfg`·`products.json`은 포함되고, `tests/`, `tools/`, `docs/`, `examples/`, `native/`, 로컬 설정은 제외된다. `main_scene`이 데모가 아니면 배포 프리셋에서 데모·진단 파일도 자동 제외된다(통합 검사 때문에 저장소에서 지우지는 않는다).
 - 실제 빌드·기기 검증 범위는 [검증 기록](template/VALIDATION.md) 참고(실제 스토어 구매·계정 기능과 iOS는 미검증).
 
@@ -371,7 +369,7 @@ Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화�
 - `SceneManager`는 두 프레임 뒤 메인 스레드에서 로드한다. 큰 장면은 잠시 멈출 수 있으며 비동기 스트리밍은 지원하지 않는다.
 - UMP의 필수(REQUIRED) 동의 화면·거부·설정 변경은 추가 기기 검증이 필요하다. iOS ATT는 없다.
 - 배너·미디에이션, 서버 결제 검증, 구독 갱신·만료 정책은 후속 과제다(로컬 지급 기록은 예제로만 제공).
-- ONE store 결제는 컴파일·가짜 SDK 검사까지만 완료했다. iOS 결제·광고·Game Center 네이티브 플러그인은 없다.
+- iOS 결제·광고·Game Center 네이티브 플러그인은 없다.
 - 데모 화면 번역은 없으며 번역 예시는 `game_skeleton`의 `en`·`ko`뿐이다.
 - 저장 백업은 직전 1세대만 유지한다. 복구 팝업의 실기기 화면(Safe Area·회전)은 미검증이다.
 - 프레임워크는 게임별 데이터·보상·구매 권한(entitlement)을 정의하지 않는다.

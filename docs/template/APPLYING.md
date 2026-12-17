@@ -51,13 +51,12 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | 경로 | 역할 및 유지 이유 |
 | --- | --- |
 | `autoload/`, `core/`, `services/`, `ui/`, `tools/` | 공통 프레임워크(게임 코드는 `game/`에 작성) |
-| `addons/play_game_services/`, `addons/android_services/` | 고정 Android AAR·라이선스·해시·내보내기 연결(기본 SDK 포함·`*_native_verified`는 `false`). `onestore/bin/`은 로컬 빌드 출력(Git 제외) |
-| `native/android/onestore_iap/` | ONE store 결제 플러그인 소스와 `build.sh`(내보내기 제외, 미사용 시 제외 가능) |
+| `addons/play_game_services/`, `addons/android_services/` | 고정 Android AAR·라이선스·해시·내보내기 연결(기본 SDK 포함·`*_native_verified`는 `false`) |
 | `examples/` | `game/`에 복사해 쓰는 레퍼런스(스켈레톤·구매 처리). 통합 검사·CI용, 내보내기 제외 |
 | `scenes/bootstrap.*` | 진입점(수정 금지). 게임 초기화는 `app/init_script` 훅 사용 |
 | `demo/` | 데모·전환 확인 화면과 테스트 음원(지우면 `tests/integration.tscn` 실패), `demo/probes/`의 `pgs_probe`·`android_services_probe` 진단 장면. 게임 장면을 쓰면 배포 프리셋에서 자동 제외 |
 | `tests/` | 프레임워크 회귀 검사(게임 검사는 `game/tests/`에 별도 작성) |
-| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md`, `docs/ONESTORE.md`, `docs/PGS_ANDROID_DEPENDENCIES.txt`, `docs/ANDROID_SERVICES_DEPENDENCIES.txt` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
+| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md`, `docs/PGS_ANDROID_DEPENDENCIES.txt`, `docs/ANDROID_SERVICES_DEPENDENCIES.txt` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
 | `docs/template/` | 출처 버전의 변경·계획·검증 기록(읽기 전용 참고) |
 
 ### 게임에 맞게 수정·작성
@@ -74,7 +73,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | 경로 | 병합 기준 |
 | --- | --- |
 | `addons/godot_ai/`, `.codex/config.toml`, `.mcp.json` | 기본 MCP. 기존 설정이 있으면 필요한 서버 항목만 병합(사용자 선택 우선, [연결·교체](../DEVELOPMENT.md#godot-mcp)) |
-| `project.godot`, `export_presets.cfg` | Autoload·렌더러·프리셋(`Android`, `iOS`, `Android Google Play`, `Android ONE store`, 개발 전용 `Web`). `tools/configure.gd`로 갱신 |
+| `project.godot`, `export_presets.cfg` | Autoload·렌더러·프리셋(`Android`, `iOS`, `Android Google Play`, 개발 전용 `Web`). `tools/configure.gd`로 갱신 |
 | `AGENTS.md` | Boundaries·Dependencies·Commands 규칙 유지 + 게임 결정 추가(유일한 지침 원본) |
 | `CLAUDE.md` | 기존 파일이 있으면 `@AGENTS.md` 줄만 추가(지침 중복 금지) |
 | `.github/workflows/ci.yml` | headless 통합 검사·`configure.gd` 동기화·문서 링크 검사 |
@@ -97,7 +96,7 @@ tools/new_game.sh "내 게임" com.mystudio.mygame portrait
 **기존 게임이나 직접 구성하는 경우:**
 
 1. `config/game.cfg`의 `[app]`을 수정한다: `name`, `version`(앱 버전), `build_number`, `android_package`, `ios_bundle`(`com.example.*` 금지), `orientation`, `main_scene`.
-2. 쓰지 않는 기능은 `[features]`에서 `false`로 끈다. 상품은 `config/products.json`에 정의하며(`android`, `onestore`, `ios` 키), 배포 프리셋의 SDK 포함 옵션은 이 플래그에 맞춰 자동 설정된다. 결제를 켜 두면 예제 상품의 `com.example.*` ID도 게임 ID로 바꾸거나 예제 상품을 지운다.
+2. 쓰지 않는 기능은 `[features]`에서 `false`로 끈다. 상품은 `config/products.json`에 정의하며(`android`, `ios` 키), 배포 프리셋의 SDK 포함 옵션은 이 플래그에 맞춰 자동 설정된다. 결제를 켜 두면 예제 상품의 `com.example.*` ID도 게임 ID로 바꾸거나 예제 상품을 지운다.
 3. 새 게임은 [examples/game_skeleton](../../examples/game_skeleton/README.md)을 `game/`에 복사해 시작한다. 직접 만든다면 저장 스키마·마이그레이션이 필요할 때 초기화 스크립트를 작성해 `[app] init_script`에 지정한다([game/README.md](../../game/README.md)).
 4. `tools/configure.gd`를 실행해 `project.godot`과 `export_presets.cfg`에 반영하고 diff를 확인한다.
 

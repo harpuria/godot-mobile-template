@@ -1,5 +1,14 @@
 # Validation
 
+## ONE store 제거 — 2026-12-17 Agent 확인
+
+Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 216(ONE store 가짜 SDK 검사 8건을 빼고 상품 ID 검사 2건 추가)·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 실패 0. Google Play 결제 가짜 SDK 검사(구매·검증·완료·복원)는 그대로 통과했다. `tests/test_configure.py` 15건 통과. `tools/check_docs.py` 깨진 링크 0, 버전 불일치 0. configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **게임 설정을 바꾼 경우:** CI와 같이 광고 끔, 서비스 `native`, 상품 `NO_ADS` 하나, 업적 `FIRST_CLEAR`로 바꾼 사본에서 통합 검사 216건 실패 0.
+- **새 게임 스크립트:** 템플릿 사본에서 `tools/new_game.sh "CI Game" com.mystudio.cigame portrait`가 게임 검사 20건 통과로 끝났고 통합 검사 216건 실패 0. preset은 `Android`·`iOS`·`Android Google Play`·`Web` 네 개다.
+- **미확인:** Android Gradle export와 실기기 결제.
+
 ## 재검토 수정·0.6.0 — 2026-12-16 Agent 확인
 
 Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)와 같은 버전 export templates(SHA-512가 공식 목록과 일치)로 직접 실행했다. 앞의 두 2026-12-16 항목은 Godot을 직접 실행하지 않았으며, 이 항목이 그 변경을 포함한 실제 실행 결과다.
