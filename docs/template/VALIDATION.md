@@ -1,5 +1,23 @@
 # Validation
 
+## 0.7.0(군더더기 정리 + ONE store 제거 합침) — 2026-12-17 Agent 확인
+
+두 변경을 합친 main 후보를 Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 216·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 실패 0. `tests/test_configure.py` 15건 통과. `tools/check_docs.py` 문서 20개 깨진 링크 0, 버전 불일치 0(템플릿 0.7.0). configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **게임 설정을 바꾼 경우:** CI와 같은 설정 변경 사본에서 통합 검사 216건 실패 0.
+- **새 게임 스크립트:** 템플릿 사본에서 `tools/new_game.sh "CI Game" com.mystudio.cigame portrait`가 게임 검사 20건 통과로 끝났고 통합 검사 216건 실패 0. preset은 `Android`·`iOS`·`Android Google Play`·`Web`이며 개발용 Android를 뺀 세 preset이 `demo/*`를 제외한다. `--export-pack Web` pck에 `demo/` 경로가 없다.
+- **미확인:** Android Gradle export, Web 브라우저 실행, 실기기 결제.
+
+## ONE store 제거 — 2026-12-17 Agent 확인
+
+Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 216(ONE store 가짜 SDK 검사 8건을 빼고 상품 ID 검사 2건 추가)·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 실패 0. Google Play 결제 가짜 SDK 검사(구매·검증·완료·복원)는 그대로 통과했다. `tests/test_configure.py` 15건 통과. `tools/check_docs.py` 깨진 링크 0, 버전 불일치 0. configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **게임 설정을 바꾼 경우:** CI와 같이 광고 끔, 서비스 `native`, 상품 `NO_ADS` 하나, 업적 `FIRST_CLEAR`로 바꾼 사본에서 통합 검사 216건 실패 0.
+- **새 게임 스크립트:** 템플릿 사본에서 `tools/new_game.sh "CI Game" com.mystudio.cigame portrait`가 게임 검사 20건 통과로 끝났고 통합 검사 216건 실패 0. preset은 `Android`·`iOS`·`Android Google Play`·`Web` 네 개다.
+- **미확인:** Android Gradle export와 실기기 결제.
+
 ## 군더더기 정리(Web 데모 제외·문서 정리) — 2026-12-17 Agent 확인
 
 Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.

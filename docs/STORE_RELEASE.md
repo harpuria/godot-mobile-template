@@ -1,6 +1,6 @@
-# 스토어 배포 안내 — Google Play · App Store · ONE store
+# 스토어 배포 안내 — Google Play · App Store
 
-기준: Godot **4.7.2**, 템플릿 **0.6.0**, 스토어 요건 확인일 **2026-11-04**.
+기준: Godot **4.7.2**, 템플릿 **0.7.0**, 스토어 요건 확인일 **2026-11-04**.
 스토어 정책은 자주 바뀌므로 제출 전에 공식 문서를 다시 확인하고 날짜·결과를 게임 문서에 남긴다. 실제 검증 범위는 [검증 기록](template/VALIDATION.md) 참고.
 
 ## 배포용 내보내기 프리셋
@@ -13,7 +13,6 @@
 | `Android` | 개발 실행(Godot 실행 버튼) | APK, Gradle 끔 | 없음 |
 | `iOS` | Xcode 프로젝트·App Store 빌드 | Xcode 내보내기 | iOS 네이티브 없음 |
 | `Android Google Play` | Play Console 업로드 | **AAB**, Gradle | 기능 플래그에 따라 Billing·Ads·Play Games |
-| `Android ONE store` | ONE store 업로드 | APK, Gradle, custom feature `onestore` | 기능 플래그에 따라 ONE store IAP·Ads (Google Billing·Play Games 제외) |
 
 - `[app] build_number`가 Android version code와 iOS build number에 반영된다. 제출마다 1씩 올리고 `tools/configure.gd`를 다시 실행한다.
 - `main_scene`이 데모가 아니면 iOS·스토어·Web 프리셋에서 `demo/`(데모·진단 장면과 테스트 음원)가 빠진다(진단 프리셋을 복제하는 개발용 `Android` 프리셋은 유지).
@@ -23,7 +22,6 @@
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 godot --headless --path . --export-release 'Android Google Play' build/android/game-google-play.aab
-godot --headless --path . --export-release 'Android ONE store' build/android/game-onestore.apk
 ```
 
 Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이거나 샘플 광고(`use_test_ads=true`)를 쓰면 경고가 뜬다. 경고가 난 산출물은 스토어에 올리지 않는다. 운영 값은 Git 제외 파일인 `config/android.local.cfg`, `config/game_services.local.cfg`에 둔다.
@@ -74,12 +72,3 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 5. 표준 HTTPS 외 암호화가 없다면 `application/additional_plist_content`에 `<key>ITSAppUsesNonExemptEncryption</key><false/>`를 넣어 수출 규정 질문을 생략할 수 있다(해당 여부는 게임이 판단).
 
 결제·광고·Game Center를 쓰려면 iOS 네이티브 도입이 먼저 필요하다(후보·보류 사유: [DEPENDENCIES.md](DEPENDENCIES.md#ios-billing-storekit-2--inappstore)). 도입 시 비소모성 상품에는 구매 복원 버튼(App Review 3.1.1), 개인 맞춤 광고에는 ATT 동의가 필요하다.
-
-## ONE store
-
-**템플릿 상태:** ONE store IAP SDK **21.04.00** 플러그인 소스·어댑터·가짜 SDK 검사 포함(실기기 미검증). AAR은 `native/android/onestore_iap/build.sh`로 로컬 빌드한다([ONESTORE.md](ONESTORE.md)).
-
-- ONE store 빌드에는 Google Play Billing을 넣지 않는다(`billing/include_sdk=false`, `billing/onestore_include_sdk=true`).
-- Play Games는 Google Play 전용이므로 ONE store 프리셋에서 끈다(게임은 `App.game_services`의 `unavailable` 상태 처리 필요).
-- AdMob과 UMP 설정은 Google Play 빌드와 같다.
-- 상품 ID는 `products.json`의 `onestore` 키 또는 로컬 `onestore_product_ids`를 쓰며 Google Play ID로 대체하지 않는다.

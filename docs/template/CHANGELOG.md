@@ -4,9 +4,9 @@
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
 
-## 다음 버전 — 미정
+## 0.7.0 — 2026-12-17
 
-버전 번호는 병합 후 정한다. 아래 항목은 main에만 있고 아직 태그에 없다.
+`v0.7.0` 태그는 이 항목 전체를 담는다. 템플릿 군더더기 정리(Web 데모 제외, 끝난 계획 문서·Gradle 의존성 출력 삭제)와 ONE store 제거를 포함한다.
 
 ### 변경
 
@@ -18,10 +18,18 @@
 - 끝난 계획 문서 `docs/template/history/IMPLEMENTATION_PLAN.md`, `docs/template/history/ANDROID_INTEGRATION_PLAN.md`를 지웠다. 내용은 git 기록(v0.6.0)에 남아 있다.
 - Gradle 의존성 출력 `docs/ANDROID_SERVICES_DEPENDENCIES.txt`, `docs/PGS_ANDROID_DEPENDENCIES.txt`를 지웠다(PGS 쪽은 2026-10-21 갱신 전 버전이었다).
   주요 버전과 다시 뽑는 명령은 `docs/DEPENDENCIES.md`의 "Android 간접 의존성 요약"에 남겼다.
+- ONE store 지원을 뺐다. Android 배포는 Google Play만 지원한다. 소스와 문서는 `v0.6.0` 태그에 남아 있다.
+  - 삭제: `native/android/onestore_iap/`, `services/billing/onestore_billing_adapter.gd`, `docs/ONESTORE.md`, `Android ONE store` export preset.
+  - `GameConfig.store()`는 `google_play`·`app_store`만 돌려준다. `[billing] onestore_product_ids`·`onestore_public_key`와 `products.json`의 `onestore` 키, export 옵션 `billing/onestore_include_sdk`를 없앴다.
+  - `addons/android_services/plugin.gd`의 ONE store AAR·SDK 연결과 `addons/play_game_services/plugin.gd`의 ONE store 경고를 지웠다.
+  - 가짜 SDK 검사에서 ONE store 항목을 빼고, Google Play preset이 기능 플래그대로 SDK를 넣는지 `tests/test_configure.py`에 검사를 추가했다.
 
 ### 업데이트 방법
 
-- 파생 게임은 위 파일 4개를 지우고 `tools/configure.gd`를 다시 실행한다. 게임 장면을 쓰면 `export_presets.cfg`의 `Web` exclude filter에 `demo/*`가 추가된다.
+- 파생 게임은 위 계획 문서 2개와 Gradle 의존성 출력 2개를 지우고 `tools/configure.gd`를 다시 실행한다. 게임 장면을 쓰면 `export_presets.cfg`의 `Web` exclude filter에 `demo/*`가 추가된다.
+- `export_presets.cfg`에서 `Android ONE store` preset을 지우고 뒤 preset 번호를 하나씩 당긴다(Godot 편집기 Export 창에서 지워도 된다). 다른 preset의 `billing/onestore_include_sdk` 줄도 지운다.
+- `config/game.cfg`·`config/android.local.cfg`의 `onestore_product_ids`·`onestore_public_key`, `config/products.json`의 `onestore` 키를 지운다.
+- 게임 코드가 `GameConfig.store() == "onestore"`를 확인했다면 그 분기를 지운다. 그 뒤 `tools/configure.gd`를 다시 실행한다.
 
 ## 0.6.0 — 2026-12-16
 
@@ -149,7 +157,7 @@
 - `examples/purchase_ledger/`: 서버 없는 게임용 구매 지급·중복 방지·저장 후 finish 레퍼런스와 검사.
 - Release export 경고: 닫힌 native gate, Google 샘플 광고, Game ID 없는 Play Games, ONE store preset의 Play Games.
 - `.github/workflows/ci.yml`(headless 통합·configure 동기화·문서 링크), `tools/check_docs.py`.
-- [스토어 배포 안내](../STORE_RELEASE.md), [ONE store 연동](../ONESTORE.md).
+- [스토어 배포 안내](../STORE_RELEASE.md), ONE store 연동 안내(0.6.0까지 `docs/ONESTORE.md`).
 
 ### 변경
 
