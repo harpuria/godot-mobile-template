@@ -1,4 +1,4 @@
-# 게임 서비스 — 로그인·업적·리더보드
+# 게임 서비스 안내 — 로그인·업적·리더보드
 
 게임 코드는 `App.initialize()` 이후 `App.game_services`만 쓰며 네이티브 플러그인에 직접 접근하지 않는다.
 공통 Service, 데스크톱·모바일 디버그 Mock, Android·iOS 어댑터를 제공한다.
@@ -68,7 +68,7 @@ achievement_ids={"MY_WIN": {"android": "", "ios": ""}}
 - 네이티브 요청 전 `isAuthenticated`를 비동기로 재확인하며, 미인증이면 게임이 다시 로그인을 요청한다.
 - Godot 4.7.2의 JNI 메서드는 `Object.has_method()` 대신 `has_java_method()`로 확인한다([엔진 구현](https://github.com/godotengine/godot/blob/4.7.2-stable/platform/android/api/jni_singleton.cpp)).
 - Gradle 빌드에서 `game_services/include_sdk=true`(기본 `false`)를 켠다. `config/game_services.local.cfg`의 `android_game_id` 등 허용된 키만 `game_services.build.cfg`와 `APP_ID` 리소스로 주입되며 로컬 원본은 Git·APK에서 빠진다. Game ID가 양의 정수가 아니면 SDK를 초기화하지 않는다.
-- OAuth 패키지명·서명 SHA-1·테스터 설정은 [ANDROID_PLAY_GAMES.md](ANDROID_PLAY_GAMES.md)를 따른다.
+- OAuth 패키지명·서명 SHA-1·테스터 설정은 [Android Play Games 설정](ANDROID_PLAY_GAMES.md)을 따른다.
 - 네이티브 UI 메서드는 표시·닫힘 콜백이 없어 `ui_status="requested"`는 호출 전달만 뜻한다.
 
 ### iOS
@@ -90,4 +90,4 @@ achievement_ids={"MY_WIN": {"android": "", "ios": ""}}
 ## 검증
 
 `tests/integration.tscn`에서 Mock·가짜 SDK로 API 매핑, 오류, 로그인 확인, 중복 요청, 타임아웃, 데모 버튼을 검사한다(`--disabled`, `--native` 포함).
-Android 기기 로딩 진단은 `pgs_probe` feature를 쓰며, 실제 결과와 한계는 [VALIDATION.md](template/VALIDATION.md)에 기록한다. 다음 단계는 Play Console 설정 후 테스트 계정으로 실기기 동작을 확인하는 것이다.
+Android 기기 로딩 진단은 `pgs_probe` feature를 쓰며, 실제 결과와 한계는 [검증 기록](template/VALIDATION.md)에 기록한다. 다음 단계는 Play Console 설정 후 테스트 계정으로 실기기 동작을 확인하는 것이다.

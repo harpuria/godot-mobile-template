@@ -48,8 +48,8 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 | 16 KB 메모리 페이지 지원 | AAR에 네이티브 `.so` 없음(엔진은 4.7.2 템플릿). 최종 AAB를 Play Console의 App bundle explorer로 확인 |
 
 게임에서 할 일:
-- Play App Signing과 upload key를 설정하고 keystore는 환경변수로 주입한다([DEVELOPMENT.md](DEVELOPMENT.md#android-준비)).
-- Play Games 사용 시 Play App Signing 인증서 SHA-1로 OAuth credential을 추가한다([ANDROID_PLAY_GAMES.md](ANDROID_PLAY_GAMES.md)).
+- Play App Signing과 upload key를 설정하고 keystore는 환경변수로 주입한다([개발 안내](DEVELOPMENT.md#android-준비)).
+- Play Games 사용 시 Play App Signing 인증서 SHA-1로 OAuth credential을 추가한다([Android Play Games 설정](ANDROID_PLAY_GAMES.md)).
 - Ads SDK가 `AD_ID` 권한을 병합한다. Play Console의 광고 ID 선언·Data safety·대상 연령을 작성한다(아동 대상이면 Families 정책과 `tag_for_under_age_of_consent` 검토).
 - 내부 테스트 트랙에서 라이선스 테스터로 구매·취소·복원·구독을 확인한다(미완료 구매는 3일 뒤 자동 환불).
 - Android 16(target 36)의 edge-to-edge·predictive back 환경에서 `SafeArea`와 `App.back_requested`를 실기기 검증한다.
@@ -71,4 +71,4 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 4. `application/targeted_device_family` 기본값은 iPhone+iPad(2)다. iPad를 지원하지 않으면 iPhone(0)으로 바꾼다.
 5. 표준 HTTPS 외 암호화가 없다면 `application/additional_plist_content`에 `<key>ITSAppUsesNonExemptEncryption</key><false/>`를 넣어 수출 규정 질문을 생략할 수 있다(해당 여부는 게임이 판단).
 
-결제·광고·Game Center를 쓰려면 iOS 네이티브 도입이 먼저 필요하다(후보·보류 사유: [DEPENDENCIES.md](DEPENDENCIES.md#ios-billing-storekit-2--inappstore)). 도입 시 비소모성 상품에는 구매 복원 버튼(App Review 3.1.1), 개인 맞춤 광고에는 ATT 동의가 필요하다.
+결제·광고·Game Center를 쓰려면 iOS 네이티브 도입이 먼저 필요하다(후보·보류 사유: [의존성과 라이선스](DEPENDENCIES.md#ios-billing-storekit-2--inappstore)). 도입 시 비소모성 상품에는 구매 복원 버튼(App Review 3.1.1), 개인 맞춤 광고에는 ATT 동의가 필요하다.

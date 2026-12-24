@@ -1,7 +1,7 @@
 # 템플릿 적용 절차
 
 이 템플릿을 새 게임이나 기존 게임 저장소에 적용하고, 이후 템플릿 버전을 올릴 때 따르는 절차다.
-사람과 AI 에이전트 모두 이 문서를 기준으로 삼는다. 버전별 변경은 [CHANGELOG.md](CHANGELOG.md) 참고.
+사람과 AI 에이전트 모두 이 문서를 기준으로 삼는다. 버전별 변경은 [변경 기록](CHANGELOG.md) 참고.
 
 ## 원칙
 
@@ -97,17 +97,17 @@ tools/new_game.sh "내 게임" com.mystudio.mygame portrait
 
 1. `config/game.cfg`의 `[app]`을 수정한다: `name`, `version`(앱 버전), `build_number`, `android_package`, `ios_bundle`(`com.example.*` 금지), `orientation`, `main_scene`.
 2. 쓰지 않는 기능은 `[features]`에서 `false`로 끈다. 상품은 `config/products.json`에 정의하며(`android`, `ios` 키), 배포 프리셋의 SDK 포함 옵션은 이 플래그에 맞춰 자동 설정된다. 결제를 켜 두면 예제 상품의 `com.example.*` ID도 게임 ID로 바꾸거나 예제 상품을 지운다.
-3. 새 게임은 [examples/game_skeleton](../../examples/game_skeleton/README.md)을 `game/`에 복사해 시작한다. 직접 만든다면 저장 스키마·마이그레이션이 필요할 때 초기화 스크립트를 작성해 `[app] init_script`에 지정한다([game/README.md](../../game/README.md)).
+3. 새 게임은 [examples/game_skeleton](../../examples/game_skeleton/README.md)을 `game/`에 복사해 시작한다. 직접 만든다면 저장 스키마·마이그레이션이 필요할 때 초기화 스크립트를 작성해 `[app] init_script`에 지정한다([게임 폴더 안내](../../game/README.md)).
 4. `tools/configure.gd`를 실행해 `project.godot`과 `export_presets.cfg`에 반영하고 diff를 확인한다.
 
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 ```
 
-- 실제 게임 서비스 ID와 서명 정보는 Git에 넣지 않는다([DEVELOPMENT.md](../DEVELOPMENT.md#설정), [ANDROID_PLAY_GAMES.md](../ANDROID_PLAY_GAMES.md)).
+- 실제 게임 서비스 ID와 서명 정보는 Git에 넣지 않는다([개발 안내](../DEVELOPMENT.md#설정), [Android Play Games 설정](../ANDROID_PLAY_GAMES.md)).
 - `main_scene`을 게임 장면으로 바꾸고 `tools/configure.gd`를 실행하면 배포 프리셋에서 데모 파일이 빠진다.
 - 이때 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 configure가 파일을 바꾸지 않고 종료 코드 1로 끝나며 남은 항목을 출력한다. 출력된 값을 게임 ID로 바꾼 뒤 다시 실행한다.
-- 결제를 쓰면 [examples/purchase_ledger](../../examples/purchase_ledger/README.md)를 `game/`에 복사하고, 출시 전 [STORE_RELEASE.md](../STORE_RELEASE.md) 점검표를 확인한다.
+- 결제를 쓰면 [examples/purchase_ledger](../../examples/purchase_ledger/README.md)를 `game/`에 복사하고, 출시 전 [스토어 배포 안내](../STORE_RELEASE.md) 점검표를 확인한다.
 
 ## 5. 출처 기록
 
@@ -134,7 +134,7 @@ python3 tools/check_docs.py
 
 ## 템플릿 버전 업데이트
 
-1. 현재 버전과 목표 버전 사이의 [CHANGELOG.md](CHANGELOG.md), 특히 “파생 게임 업데이트 시 주의”를 읽는다.
+1. 현재 버전과 목표 버전 사이의 [변경 기록](CHANGELOG.md), 특히 “파생 게임 업데이트 시 주의”를 읽는다.
 2. 템플릿 clone에서 두 버전 사이의 프레임워크 변경만 확인한다.
 
 ```bash

@@ -1,4 +1,4 @@
-# 개발 상세 안내
+# 개발 안내
 
 처음 실행하는 방법은 [README](../README.md)를 먼저 본다.
 이 문서는 설정, API, 모바일 빌드와 배포를 다룬다. 파일 경로와 명령은 모두 저장소 루트 기준이다.
@@ -10,9 +10,9 @@
 
 **현재 상태 (0.7.0):**
 - **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB) 배포 프리셋, 시작 시 미완료 구매 동기화.
-- **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
+- **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([스토어 배포 안내](STORE_RELEASE.md), [Android 결제·광고·동의](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
-## 요구 사항
+## 요구 환경
 
 - **Godot 4.7.2 Standard** (GDScript, 설치 검증값: `4.7.2.stable.official.ed1daf0bf`)
 - **4.7.2 export templates** (다른 버전과 혼용 금지)
@@ -34,7 +34,7 @@
 
 Godot Engine은 **MIT** 라이선스다([저장소](https://github.com/godotengine/godot), [4.7.2 내려받기](https://godotengine.org/download/archive/4.7.2-stable/), [라이선스 고지](https://godotengine.org/license/)). 4.7.2 Standard와 같은 버전의 export templates를 함께 설치하며, 배포 시 엔진의 제3자 라이선스 고지를 보존해야 한다. 데모 WAV는 자체 생성한 단순 사인파다.
 
-정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
+정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [의존성과 라이선스](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
 
 ## 아키텍처
 
@@ -52,9 +52,9 @@ Godot Plugin / Native SDK (Android Gradle 옵션 포함)
 
 > 게임 코드는 모바일 플랫폼 플러그인에 직접 의존하면 안 된다.
 
-상세 설계는 [ARCHITECTURE.md](ARCHITECTURE.md), AI 에이전트 진입 경로는 [AGENTS.md](../AGENTS.md)와 [CODEBASE_MAP.md](CODEBASE_MAP.md)를 참고한다.
+상세 설계는 [구조와 계약](ARCHITECTURE.md), AI 에이전트 진입 경로는 [AI 작업 규칙](../AGENTS.md)과 [코드 지도](CODEBASE_MAP.md)를 참고한다.
 
-## 디렉터리 구조
+## 폴더 구조
 
 ```text
 addons/                 고정 Android GPGS·Billing·AdMob AAR와 내보내기 연결
@@ -112,7 +112,7 @@ python3 tools/check_docs.py
 
 - **포트:** Godot AI 독의 포트가 HTTP 8642·WS 9500인지 본다. 예전 버전을 쓰던 Mac은 8000으로 남아 있을 수 있으니 독에서 8642·9500으로 바꾸고 **Apply and Restart Server**를 누른다. 다른 프로그램이 8642를 쓰고 있어 바꿔야 한다면 `.mcp.json`과 `.codex/config.toml`의 `--port`도 같은 값으로 바꾼다.
 - **자동 수정 끄기:** 독의 **Keep this project's clients up to date**를 끈다. 켜 두면 포트나 설정을 바꿀 때 편집기가 `.mcp.json`·`.codex/config.toml`을 직접 고쳐 저장소에 의도하지 않은 변경이 생긴다.
-- **업데이트:** 독의 Update 버튼은 쓰지 않는다. 애드온만 바뀌어 두 클라이언트 설정의 버전과 어긋난다. 갱신 절차는 [DEPENDENCIES.md](DEPENDENCIES.md)를 따른다.
+- **업데이트:** 독의 Update 버튼은 쓰지 않는다. 애드온만 바뀌어 두 클라이언트 설정의 버전과 어긋난다. 갱신 절차는 [의존성과 라이선스](DEPENDENCIES.md)를 따른다.
 - **macOS 무인 실행:** 4.6.0 릴리스 노트에 따르면 화면이 잠긴 동안 일부 명령이 시간 초과될 수 있다(App Nap을 끄면 정상이었다는 보고). AI가 Mac에서 무인으로 편집기를 쓸 때 연결이 안 되면 headless 명령으로 진행한다.
 
 1. `uvx --version`으로 uv **0.9.25 이상**(Python 3.11–3.14)을 확인한다. 첫 연결 시 PyPI에서 서버와 의존성을 내려받는다([uv 설치](https://docs.astral.sh/uv/getting-started/installation/)).
@@ -195,7 +195,7 @@ godot --headless --path . --script res://tools/configure.gd
 - `Android Google Play`(AAB) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
 - 개발 전용 `Web` 프리셋(스레드 없음, 모바일용 ETC2/ASTC 텍스처 포함)을 맞춘다([휴대폰 브라우저로 확인하기](#휴대폰-브라우저로-확인하기-web-개발-전용)).
 - 서명 설정과 진단(`probe`) 프리셋은 건드리지 않는다. 기존 `export_presets.cfg` 파싱에 실패하면 파일을 덮어쓰지 않고 종료한다.
-- 스토어 제출마다 `build_number`를 올리고 다시 실행한다([STORE_RELEASE.md](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
+- 스토어 제출마다 `build_number`를 올리고 다시 실행한다([스토어 배포 안내](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
 
 ## Android 준비
 
@@ -225,7 +225,7 @@ sdkmanager --sdk_root=<android_sdk_path> "platform-tools" "build-tools;36.1.0" "
 4. **Project → Export… → Android**에서 ETC2/ASTC 경고가 보이면 `Import ETC2 ASTC`를 켠다.
 5. 휴대폰의 USB 디버깅을 켜고 연결한 뒤 Godot의 Android 실행 버튼으로 디버그 앱을 설치한다(기기가 안 보이면 `adb devices` 확인).
 
-- **권한:** 기본 프리셋은 `VIBRATE`만 쓴다. 네이티브 SDK를 넣으면 AAR 매니페스트 권한이 병합되므로 최종 merged manifest를 확인한다([ANDROID_SERVICES.md](ANDROID_SERVICES.md)).
+- **권한:** 기본 프리셋은 `VIBRATE`만 쓴다. 네이티브 SDK를 넣으면 AAR 매니페스트 권한이 병합되므로 최종 merged manifest를 확인한다([Android 결제·광고·동의](ANDROID_SERVICES.md)).
 - **네이티브 테스트:** Billing·AdMob·Play Games AAR는 `addons/`에 내장되어 있다. Play Console 내부 테스트 트랙으로 구매·복원을 확인하고, AdMob은 Google 샘플 ID(`use_test_ads=true`)로 먼저 테스트한다.
 - **서명 키:** 저장소 밖에서 관리하며 릴리스에 디버그 키를 쓰지 않는다. `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` 환경변수로 주입할 수 있다(`export_credentials.cfg`·keystore는 `.gitignore` 대상).
 
@@ -364,7 +364,7 @@ Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화�
 
 ## 알려진 제약 사항
 
-- 실제 스토어 구매·계정 기능, iOS 네이티브, 전체 Safe Area·뒤로가기·회전·진동·생명주기 조합은 미검증이다([VALIDATION.md](template/VALIDATION.md)).
+- 실제 스토어 구매·계정 기능, iOS 네이티브, 전체 Safe Area·뒤로가기·회전·진동·생명주기 조합은 미검증이다([검증 기록](template/VALIDATION.md)).
 - `SafeArea`는 전체화면 모바일 캔버스 기준이다(다중 창·특수 뷰포트는 게임에서 보완).
 - `SceneManager`는 두 프레임 뒤 메인 스레드에서 로드한다. 큰 장면은 잠시 멈출 수 있으며 비동기 스트리밍은 지원하지 않는다.
 - UMP의 필수(REQUIRED) 동의 화면·거부·설정 변경은 추가 기기 검증이 필요하다. iOS ATT는 없다.
@@ -388,4 +388,4 @@ Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화�
 | Android build-tools 오류 | Android SDK Path, `adb`/`apksigner`, 4.7.2 export templates 설치 |
 | iOS 내보내기 실패 | `ios.zip`, 전체 Xcode, Team ID, 프로비저닝 |
 
-의존성 기록은 [DEPENDENCIES.md](DEPENDENCIES.md), 검증 범위는 [VALIDATION.md](template/VALIDATION.md)에서 확인한다.
+의존성 기록은 [의존성과 라이선스](DEPENDENCIES.md), 검증 범위는 [검증 기록](template/VALIDATION.md)에서 확인한다.
