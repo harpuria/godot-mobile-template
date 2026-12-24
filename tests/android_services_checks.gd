@@ -344,10 +344,35 @@ func _ads_and_privacy(test: Node) -> void:
 	uid = adapter._uids.rewarded
 	adapter.rewarded.on_rewarded_ad_loaded.emit(uid)
 	await test.get_tree().process_frame
-	ads.show_rewarded("skipped")
+	# Next-Gen Ads 1.6.0 미만은 닫힘 콜백 뒤에 보상 콜백을 보낼 수 있다.
+	ads.show_rewarded("late")
+	count = events.size()
 	adapter.rewarded.on_rewarded_ad_dismissed_full_screen_content.emit(uid)
 	await test.get_tree().process_frame
-	test.check(events.back()[2] == "reward_not_earned", "Closing ad without SDK reward never grants")
+	test.check(events.size() == count and adapter.rewarded.calls.back() == ["show", uid], "Closing first waits for a late SDK reward")
+	test.check(not ads.is_rewarded_ready() and not ads.is_interstitial_ready(), "Waiting for a late reward keeps the display lock")
+	adapter.rewarded.on_rewarded_ad_user_earned_reward.emit(uid, {"amount": 1})
+	await test.get_tree().process_frame
+	test.check(events.size() == count + 1 and events.back() == ["reward", "late"], "Reward arriving after dismissal is granted once")
+	test.check(adapter._active.is_empty() and adapter._uids.rewarded != uid, "Late reward releases and reloads the ad")
+	adapter.rewarded.on_rewarded_ad_user_earned_reward.emit(uid, {"amount": 1})
+	await test.get_tree().create_timer(AndroidAdmobAdapter.LATE_REWARD_SECONDS + 0.2).timeout
+	test.check(events.size() == count + 1, "Late reward is neither repeated nor followed by a failure")
+	uid = adapter._uids.rewarded
+	adapter.rewarded.on_rewarded_ad_loaded.emit(uid)
+	await test.get_tree().process_frame
+	ads.show_rewarded("skipped")
+	count = events.size()
+	adapter.rewarded.on_rewarded_ad_dismissed_full_screen_content.emit(uid)
+	# 게임이 광고 중 SceneTree를 멈춰도 결과를 보내야 한다.
+	test.get_tree().paused = true
+	await test.get_tree().create_timer(AndroidAdmobAdapter.LATE_REWARD_SECONDS + 0.2).timeout
+	test.get_tree().paused = false
+	test.check(events.size() == count + 1 and events.back() == ["reward_failed", "skipped", "reward_not_earned"], "Closing ad without SDK reward never grants")
+	test.check(adapter._active.is_empty() and adapter._uids.rewarded != uid, "Skipped ad releases and reloads after the wait")
+	adapter.rewarded.on_rewarded_ad_user_earned_reward.emit(uid, {"amount": 1})
+	await test.get_tree().process_frame
+	test.check(events.size() == count + 1, "Reward after the wait expired is ignored")
 	uid = adapter._uids.interstitial
 	adapter.interstitial.on_interstitial_ad_loaded.emit(uid)
 	await test.get_tree().process_frame
