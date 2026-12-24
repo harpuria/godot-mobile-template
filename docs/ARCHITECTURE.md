@@ -1,6 +1,6 @@
 # 구조와 계약
 
-기준: 모바일 템플릿 **0.7.0**. `autoload/`, `core/`, `services/`를 수정하기 전에 읽는 설계 문서다. 일반 사용법은 [개발 안내](DEVELOPMENT.md)를 참고한다.
+기준: 모바일 템플릿 **0.7.1**. `autoload/`, `core/`, `services/`를 수정하기 전에 읽는 설계 문서다. 일반 사용법은 [개발 안내](DEVELOPMENT.md)를 참고한다.
 
 ## Layer 책임
 

@@ -2,6 +2,14 @@
 
 템플릿 자체의 실제 실행 기록이다. 파생 게임의 검증 결과는 게임 문서에 따로 기록한다.
 
+## 0.7.1 릴리스 후보 — 2026-12-24 Agent 확인
+
+Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다. 0.7.0과 비교해 `addons/`, `native/`, `config/`, `project.godot`, `export_presets.cfg`는 바뀌지 않았다.
+
+- **기본 검사:** import 오류 없음. 통합 검사 기본 227·`--disabled` 14·`--native` 14건, 게임 스켈레톤 20건 실패 0. `tests/test_configure.py` 15건 통과. `tools/check_docs.py` 깨진 링크 0, 버전 불일치 0. configure 재실행 후 `project.godot`·`export_presets.cfg` diff 없음.
+- **게임 설정을 바꾼 경우와 새 게임 스크립트:** CI와 같은 설정 변경 사본과 `tools/new_game.sh` 사본에서 통합 검사 227건 실패 0.
+- **미확인:** Android/iOS export, 실기기 광고·결제·저장.
+
 ## 저장 migration 오류·일시정지 중 장면 전환 — 2026-12-24 Agent 확인
 
 Linux cloud container에서 공식 Godot 4.7.2 Linux 빌드(SHA-256이 CI 값과 일치)로 실행했다.

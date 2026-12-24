@@ -19,11 +19,11 @@
 
 ```bash
 git ls-remote --tags https://github.com/harpuria/godot-mobile-template
-git clone --depth 1 --branch v0.7.0 https://github.com/harpuria/godot-mobile-template /tmp/godot-mobile-template
+git clone --depth 1 --branch v0.7.1 https://github.com/harpuria/godot-mobile-template /tmp/godot-mobile-template
 git -C /tmp/godot-mobile-template rev-parse HEAD
 ```
 
-목록에 태그가 없으면(`Remote branch v0.7.0 not found`) `--branch main`으로 받고 `autoload/game_config.gd`의 `TEMPLATE_VERSION`과 `rev-parse` 결과를 함께 기록한다.
+목록에 태그가 없으면(`Remote branch v0.7.1 not found`) `--branch main`으로 받고 `autoload/game_config.gd`의 `TEMPLATE_VERSION`과 `rev-parse` 결과를 함께 기록한다.
 4단계의 `tools/new_game.sh`, `demo/` 폴더, `Web` preset은 0.6.0부터 있다. 그보다 오래된 태그를 받았다면 4단계의 "기존 게임이나 직접 구성하는 경우"를 따른다.
 기본 Godot MCP도 함께 가져오려면 선택한 버전에 `addons/godot_ai/plugin.cfg`와 클라이언트 설정이 있는지 확인한다.
 
@@ -136,7 +136,7 @@ python3 tools/check_docs.py
 
 ```bash
 git -C /tmp/godot-mobile-template fetch --tags
-git -C /tmp/godot-mobile-template diff v0.6.0 v0.7.0 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
+git -C /tmp/godot-mobile-template diff v0.7.0 v0.7.1 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
 ```
 
 3. 프레임워크 경로의 변경만 반영한다(`game/`, `docs/game/`, 게임이 바꾼 `config/` 값, 게임 문서는 덮어쓰지 않고 `config/game.cfg`는 새 키만 추가).
