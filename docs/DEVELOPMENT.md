@@ -8,7 +8,7 @@
 `game/`에 게임 로직만 얹어 여러 모바일 게임을 빠르게 시작하는 공통 템플릿이다.
 광고·결제 SDK는 게임에서 직접 호출하지 않고 Service → 어댑터 계층으로 분리한다. 장르별 시스템, DI 프레임워크, 범용 EventBus는 넣지 않는다.
 
-**현재 상태 (0.7.0):**
+**현재 상태 (0.7.1):**
 - **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB) 배포 프리셋, 시작 시 미완료 구매 동기화.
 - **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([스토어 배포 안내](STORE_RELEASE.md), [Android 결제·광고·동의](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
@@ -25,16 +25,16 @@
 | --- | --- | ---: | --- | --- | --- |
 | 엔진 | Godot Engine | 4.7.2 | 전체 | 기준 버전 | 고정 |
 | 언어 | GDScript | 4.7.2 내장 | 전체 | 엔진 내장 | 고정 |
-| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.7.0 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
+| 프레임워크 | 자체 Service / Mock / 공통 관리자 | 0.7.1 | 전체 | VALIDATION 참고 | 저장소 내 포함 |
 | 게임 서비스 | Godot Play Game Services | v3.4.0 | Android | Debug·Release 로딩 통과, 계정 미검증 | 내장, Gradle 옵션 포함 |
 | 결제 | GodotGooglePlayBilling | 3.3.0 | Android | JNI·조회 확인, 실제 구매 미검증 | 내장, Gradle 옵션 포함 |
 | 광고 / 동의 | Poing AdMob | 5.1.0 | Android | UMP 갱신·샘플 광고 기기 확인 | 내장, Gradle 옵션 포함 |
-| 분석 / 리뷰 | 자체 Mock | 0.7.0 | 전체 | 4.7.2 데스크톱 검증 | Mock |
+| 분석 / 리뷰 | 자체 Mock | 0.7.1 | 전체 | 4.7.2 데스크톱 검증 | Mock |
 | iOS 네이티브 | 바이너리 없음 | N/A | iOS | 미검증 | 없음 |
 
 Godot Engine은 **MIT** 라이선스다([저장소](https://github.com/godotengine/godot), [4.7.2 내려받기](https://godotengine.org/download/archive/4.7.2-stable/), [라이선스 고지](https://godotengine.org/license/)). 4.7.2 Standard와 같은 버전의 export templates를 함께 설치하며, 배포 시 엔진의 제3자 라이선스 고지를 보존해야 한다. 데모 WAV는 자체 생성한 단순 사인파다.
 
-정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [의존성과 라이선스](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
+정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [의존성과 라이선스](DEPENDENCIES.md#채택-bom--mobile-template-bom-v071)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
 
 ## 아키텍처
 

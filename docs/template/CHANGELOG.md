@@ -4,12 +4,14 @@
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
 
-## 다음 버전(미배포)
+## 0.7.1 — 2026-12-24
+
+저장 유실, 광고 보상 누락, 일시정지 중 장면 전환을 고친 버전이다. 저장 migration이나 Android 보상형 광고를 쓰는 게임은 업데이트를 권장한다.
+엔진과 네이티브 SDK 버전은 0.7.0과 같다.
 
 ### 수정
 
 - `autoload/save_manager.gd`: 저장 migration에서 스크립트 오류가 나면 빈 데이터를 정상으로 받아들여 기존 저장을 덮어쓰던 문제를 고쳤다. 이제 불러오기 실패로 처리해 원본을 보존하고 쓰기를 막는다.
-  **확인할 것:** migration이 데이터를 일부러 모두 지운다면 `return {}` 대신 인수를 `clear()`한 뒤 그대로 반환한다.
 - `autoload/scene_manager.gd`: `SceneTree.paused=true`일 때 장면 전환이 끝나지 않던 문제를 고쳤다. 멈춤 상태는 유지되므로 새 장면에서 풀어야 한다.
 - `services/ads/android_admob_adapter.gd`: 보상형 광고의 보상 콜백이 닫힘 콜백보다 늦게 오면 보상이 누락되던 문제를 고쳤다(Next-Gen Ads 1.6.0 미만에서 생길 수 있음).
   보상 없이 닫히면 1초 기다린 뒤 `reward_not_earned`를 보내므로, 건너뛴 광고의 실패 신호가 그만큼 늦어진다.
@@ -22,7 +24,13 @@
 - `docs/HOWTO.md`: `DEVELOPMENT.md`의 저장·광고·결제·Mock 절을 옮기고 자주 하는 작업별 안내를 추가했다.
 - 출시 점검표를 공통 점검, 플랫폼별 점검, 기록할 것으로 나눠 체크리스트로 정리했다.
 - `tools/new_game.sh`의 마지막 안내가 출처 기록 위치로 `docs/game/README.md`를 가리킨다.
-- 기존 파생 게임은 업데이트할 때 `AGENTS.md`에 적어 둔 템플릿 출처를 `docs/game/README.md`의 출처 표로 옮긴다.
+
+### 파생 게임 업데이트 시 주의
+
+- 저장 migration이 데이터를 일부러 모두 지운다면 `return {}` 대신 인수를 `clear()`한 뒤 그대로 반환한다. 새 빈 Dictionary는 불러오기 실패로 처리한다.
+- `SceneTree.paused`를 켠 채 장면을 바꾸는 게임은 새 장면에서 멈춤을 푼다. 이전에는 풀 때까지 전환이 끝나지 않았다.
+- 건너뛴 보상형 광고의 `rewarded_failed`가 Android에서 약 1초 늦게 온다. 그동안 다른 광고는 표시할 수 없다.
+- `AGENTS.md`에 적어 둔 템플릿 출처를 `docs/game/README.md`의 출처 표로 옮긴다.
 
 ## 0.7.0 — 2026-12-17
 
