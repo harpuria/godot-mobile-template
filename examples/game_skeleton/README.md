@@ -59,6 +59,6 @@ godot --headless --path . --scene res://game/tests/game_tests.tscn
 
 ## 포함하지 않는 것
 
-- 광고·결제 연동. API는 [game/README.md](../../game/README.md), 구매 지급은 [구매 처리 예제](../purchase_ledger/README.md)를 참고한다.
+- 광고·결제 연동. API는 [게임 폴더 안내](../../game/README.md), 구매 지급은 [구매 처리 예제](../purchase_ledger/README.md)를 참고한다.
 - 실행 중 언어 변경 시 이미 생성된 `tr()` 문구의 즉시 갱신(장면을 다시 열면 반영된다).
 - 공통 테마·아트·사운드. 실기기 화면 검증(Safe Area, 회전, 터치)은 데스크톱 검사로 대신할 수 없다.

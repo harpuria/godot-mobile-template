@@ -124,4 +124,4 @@ echo
 echo "Logs: $LOG_DIR"
 echo "Created \"$NAME\" ($PACKAGE, $ORIENTATION). Main scene: res://game/title.tscn"
 [ -z "$IAP_NOTE" ] || echo "Note: $IAP_NOTE"
-echo "Next: replace game/game_rules.gd with the game's rules and record the template source in AGENTS.md (docs/template/APPLYING.md, step 5)."
+echo "Next: replace game/game_rules.gd with the game's rules and record the template source in docs/game/README.md (docs/template/APPLYING.md, step 5)."

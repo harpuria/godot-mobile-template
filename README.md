@@ -1,9 +1,10 @@
 # godot-mobile-template
 
 Project: godot-mobile-template  
-Godot: 4.7.2  
+Godot: 4.7.2 Standard  
 Language: GDScript  
 Targets: Android / iOS  
+Distribution: Google Play / App Store (iOS 네이티브 결제·광고는 미지원)  
 Template Version: 0.7.0
 
 **Godot 4.7.2 모바일 게임용 시작 템플릿**이다.
@@ -14,12 +15,12 @@ Template Version: 0.7.0
 - **iOS:** 기본 내보내기 프리셋만 있으며 네이티브 결제·광고·Game Center 플러그인은 아직 없다.
 - 실제 검증 범위와 남은 항목은 [검증 기록](docs/template/VALIDATION.md)에 정리했다.
 
-## 1. 먼저 실행해 보기
+## 1. 먼저 실행하기
 
 1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) **Standard 버전**을 설치한다.
 2. 프로젝트를 내려받는다(ZIP이면 압축 해제).
 3. Godot에서 **Import**를 누른 뒤 폴더 안의 `project.godot`을 선택한다.
-4. 오른쪽 위 **▶ 실행 버튼** 또는 **F5**를 누른다.
+4. **F5**(또는 오른쪽 위 **▶ 실행 버튼**)를 누른다.
 
 `MOBILE TEMPLATE` 화면이 뜨면 성공이다.
 
@@ -27,11 +28,11 @@ Template Version: 0.7.0
 
 기본 Godot MCP로 **Godot AI 4.6.2**(에디터 플러그인 + Codex·Claude Code 설정, 포트 8642)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행하면 바로 연결된다. 다른 MCP를 쓰는 프로젝트는 기존 설정을 유지한다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
 
-## 2. 버튼을 눌러 확인하기
+## 2. 공통 기능 둘러보기
 
 화면 아래쪽 버튼은 스크롤하면 보인다. **Mock**은 실제 광고·결제 없이 동작을 시험하는 테스트 모드다.
 
-| 확인 항목 | 누를 버튼 | 화면 표시 결과 |
+| 기능 | 조작 | 동작 결과 |
 | --- | --- | --- |
 | 저장·불러오기 | `Save Test` → `Load Test` | 저장한 값 표시 |
 | 소리 재생 | `Play BGM`, `Play SFX` | 배경음·효과음 재생 |
@@ -46,19 +47,24 @@ Template Version: 0.7.0
 
 Mock 구매 복원은 앱을 끄지 않은 상태에서 확인한다(실제 스토어 구매 내역이 아님).
 
-## 3. 내 게임 만들기
+## 3. 내 게임 시작하기
 
-1. 새 게임 폴더를 준비한다. 복사 방법과 출처 기록은 [템플릿 적용 절차](docs/template/APPLYING.md)를 따른다(AI 작업 시에도 동일).
-   게임 스켈레톤으로 시작한다면 아래 한 명령이 2~4단계를 대신한다(Godot 4.7.2가 macOS 기본 경로나 PATH에 있어야 함). 패키지 ID는 영문 소문자·숫자와 점만 쓴다.
-   시작 장면은 스켈레톤의 `game/title.tscn`이고 `config/game.cfg`도 함께 바뀌므로, 이 명령을 썼다면 2~4단계를 건너뛰고 5단계로 간다.
+먼저 [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 폴더를 준비하고, [게임 문서](docs/game/README.md)에 기획과 템플릿 출처를 적는다(AI 작업 시에도 동일). 이후 아래 두 방법 중 하나로 시작한다.
 
-   ```bash
-   tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
-   ```
+### 스크립트로 시작하기 (권장)
 
-2. Godot에서 **Scene → New Scene → 2D Scene**을 선택해 `game/main.tscn`으로 저장한다.
-   기본 화면 구조(타이틀·플레이·결과)가 필요하면 [게임 스켈레톤 예제](examples/game_skeleton/README.md)를 `game/`에 복사한다.
-3. [config/game.cfg](config/game.cfg)의 `[app]` 섹션에서 아래 값을 바꾼다.
+아래 한 명령이 [게임 스켈레톤](examples/game_skeleton/README.md)(타이틀·플레이·결과) 복사, `config/game.cfg` 수정, 설정 반영을 함께 처리한다. Godot 4.7.2가 macOS 기본 경로나 `PATH`에 있어야 하며, 패키지 ID는 영문 소문자·숫자와 점만 쓴다.
+
+```bash
+tools/new_game.sh "내 첫 게임" com.mystudio.myfirstgame portrait
+```
+
+프로젝트를 다시 열고 **F5**를 눌러 타이틀 화면(`game/title.tscn`)이 열리면 게임 제작을 시작한다.
+
+### 직접 구성하기
+
+1. Godot에서 **Scene → New Scene → 2D Scene**을 선택해 `game/main.tscn`으로 저장한다.
+2. [`config/game.cfg`](config/game.cfg)의 `[app]` 항목을 게임 정보에 맞게 수정한다.
 
 ```ini
 name="내 첫 게임"
@@ -68,23 +74,24 @@ main_scene="res://game/main.tscn"
 orientation="portrait"
 ```
 
-`portrait`(기본값)는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다. 가로 고정이면 다음 단계의 설정 반영이 화면 크기도 1280×720으로 바꾼다. 픽셀 아트 게임이면 `pixel_art=true`도 넣는다.
-패키지·번들 ID는 게임마다 고유한 값으로 정한다. `main_scene`을 게임 장면으로 바꾼 뒤에는 `com.example`로 시작하는 ID가 남아 있으면 다음 단계의 설정 반영이 오류로 멈춘다. 결제를 쓰지 않으면 `[features]`의 `iap_enabled=false`로 끄고, 쓴다면 [config/products.json](config/products.json)의 예제 상품 ID도 게임 ID로 바꾼다.
+- `android_package`, `ios_bundle`: 게임마다 고유한 값으로 정한다. `main_scene`을 게임 장면으로 바꾼 뒤 `com.example`로 시작하는 ID가 남아 있으면 다음 단계의 설정 반영이 오류로 멈춘다.
+- `orientation`: `portrait`(기본값)는 세로 고정, `landscape`는 가로 고정, `sensor`는 기기 회전에 따라 화면 방향이 바뀐다. 가로 고정이면 설정 반영이 화면 크기도 1280×720으로 바꾼다.
+- 픽셀 아트 게임이면 `pixel_art=true`도 넣는다.
+- 결제를 쓰지 않으면 `[features]`의 `iap_enabled=false`로 끄고, 쓴다면 [`config/products.json`](config/products.json)의 예제 상품 ID도 게임 ID로 바꾼다.
 
-4. 프로젝트 폴더에서 아래 명령으로 설정을 반영한다(`godot`이 PATH에 있으면 경로 대신 `godot` 사용).
+3. 프로젝트 루트에서 아래 명령을 실행해 프로젝트 설정과 export 프리셋을 갱신한다(`godot`이 `PATH`에 없는 macOS에서는 `/Applications/Godot.app/Contents/MacOS/Godot` 사용).
 
 ```bash
-# macOS 기본 설치 경로 기준
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/configure.gd
+godot --headless --path . --script res://tools/configure.gd
 ```
 
-명령 실행이 번거롭다면 AI에게 **“config/game.cfg의 설정을 프로젝트에 반영해 줘”**라고 요청해도 된다.
+4. 프로젝트를 다시 열고 **F5**를 눌러 `game/main.tscn`이 열리는지 확인한다(처음엔 빈 화면이 정상).
 
-5. 프로젝트를 다시 열고 **F5**를 누른다. 직접 만들었다면 `game/main.tscn`이 열린다(처음엔 빈 화면이 정상). `tools/new_game.sh`를 썼다면 스켈레톤의 타이틀 화면이 열린다.
+게임 파일은 `game/`, 설정은 `config/`에 둔다. 저장 스키마·마이그레이션은 [게임 폴더 안내](game/README.md), 프레임워크 수정은 [코드 지도](docs/CODEBASE_MAP.md)를 참고한다.
 
-게임 파일은 `game/`, 설정은 `config/`에 둔다. 저장 스키마·마이그레이션은 [game/README.md](game/README.md), 프레임워크 수정은 [코드 안내서](docs/CODEBASE_MAP.md)를 참고한다.
+## 4. 빌드와 배포
 
-## 4. 휴대폰에서 실행하기
+### 휴대폰에서 실행하기
 
 - **Android:** [Android 준비 안내](docs/DEVELOPMENT.md#android-준비)대로 도구를 설치한 뒤, 휴대폰의 **USB 디버깅**을 켜고 연결해 Godot의 Android 실행 버튼을 누른다.
 - **iPhone:** Mac과 Xcode가 필요하다([iOS 준비 안내](docs/DEVELOPMENT.md#ios-준비)).
@@ -104,7 +111,7 @@ allow_mobile_debug_mocks=true
 - **Android 결제·광고·동의:** Google Play Billing·AdMob·UMP 플러그인을 내장하며 Gradle 프리셋에서 SDK를 선택해 빌드한다([연동 안내](docs/ANDROID_SERVICES.md)).
 - **게임 서비스 (GPGS / Game Center):** 공통 API·Mock과 플랫폼 어댑터를 제공한다. Android Play Games(v3.4.0) 플러그인을 내장하며, 실제 계정 기능은 Play Console 설정 후 검증해야 한다([게임 서비스 안내](docs/GAME_SERVICES.md)).
 
-## 5. 스토어에 올리기
+### 스토어에 올리기
 
 출시 전에는 [스토어 배포 안내](docs/STORE_RELEASE.md)의 점검표를 따른다.
 
@@ -113,9 +120,21 @@ allow_mobile_debug_mocks=true
 - 구매 지급과 중복 방지는 [구매 처리 예제](examples/purchase_ledger/README.md)를 `game/`에 복사해 구현한다.
 - iOS는 네이티브 결제·광고 플러그인이 없어 수익화 게임을 아직 출시할 수 없다.
 
-## 잘 안 될 때
+## 5. 검증하기
 
-| 문제 | 먼저 확인할 내용 |
+코드나 설정을 바꾼 뒤 저장소 루트에서 실행한다. 변경 범위별 검사와 통과 조건은 [변경 후 검증](docs/CODEBASE_MAP.md#변경-후-검증)에 있다.
+
+```bash
+godot --headless --path . --editor --import --quit
+godot --headless --path . --scene res://tests/integration.tscn   # 공통 기능 통합 검사
+python3 tools/check_docs.py                                      # 문서 링크·버전 표기 검사
+```
+
+이 검사는 데스크톱 기본 구조를 확인하며 모바일 내보내기·네이티브 SDK·실기기 검증을 대신하지 않는다.
+
+## 문제 해결
+
+| 증상 | 확인 사항 |
 | --- | --- |
 | 광고 실행 실패 | `Grant Mock Consent` 버튼을 먼저 누른다 |
 | 휴대폰에서 `Unavailable` 표시 | `[services]`의 Mock 설정을 확인하고 Debug 빌드로 다시 설치한다 |
@@ -143,22 +162,36 @@ allow_mobile_debug_mocks=true
 주요 간접 의존성 버전과 전체 목록을 다시 뽑는 방법은 [Android 간접 의존성 요약](docs/DEPENDENCIES.md#android-간접-의존성-요약)을 참고한다.
 Billing SDK용 Kotlin runtime은 `2.2.10`(Apache-2.0)이 적용되며, 기준 템플릿의 Kotlin Gradle plugin은 `2.1.21`을 유지한다.
 
-## 더 자세히 보기
+## 문서 안내
 
-**개발·API 안내**
-- [개발 상세 안내](docs/DEVELOPMENT.md): 설정, 코드 예제, Android·iOS 빌드 방법
-- [게임 스켈레톤 예제](examples/game_skeleton/README.md): 타이틀·플레이·결과, 일시정지, 저장, 번역, 게임 검사
-- [구매 처리 예제](examples/purchase_ledger/README.md): 서버 검증 없이 시작하는 구매 지급·중복 방지 레퍼런스
+**개발 안내**
 
-**플랫폼·스토어 연동**
-- [Android 결제·광고·동의](docs/ANDROID_SERVICES.md): 고정 SDK, 로컬 설정, 구매 계약, 샘플 광고 진단
-- [게임 서비스 안내](docs/GAME_SERVICES.md): 로그인·업적·리더보드 API, Mock·네이티브 연동 요건
-- [Android Play Games 설정](docs/ANDROID_PLAY_GAMES.md): Gradle 진단 빌드, Console ID·OAuth·테스터, 실기기 검증
-- [스토어 배포 안내](docs/STORE_RELEASE.md): Google Play·App Store 요건, 배포 프리셋, 출시 점검표
+| 문서 | 내용 |
+| --- | --- |
+| [개발 안내](docs/DEVELOPMENT.md) | 요구 환경, 폴더 구조, 설정, Godot MCP, Android·iOS 빌드 방법 |
+| [자주 하는 작업](docs/HOWTO.md) | 입력·일시정지, 저장, 사운드, 번역, 아이콘, 광고·결제 |
+| [게임 문서](docs/game/README.md) | 파생 게임의 기획·출처·결정·검증 기록(게임 작업 전 작성) |
+| [게임 폴더 안내](game/README.md) | `game/`에서 쓰는 공통 API, 초기화 훅 |
+| [게임 스켈레톤 예제](examples/game_skeleton/README.md) | 타이틀·플레이·결과, 일시정지, 저장, 번역, 게임 검사 |
+| [구매 처리 예제](examples/purchase_ledger/README.md) | 서버 검증 없이 시작하는 구매 지급·중복 방지 레퍼런스 |
 
-**템플릿 관리·설계 참고**
-- [템플릿 적용 절차](docs/template/APPLYING.md): 새 게임 적용, 출처 기록, 버전 업데이트
-- [변경 기록](docs/template/CHANGELOG.md): 버전별 변경 내용
-- [검증 기록](docs/template/VALIDATION.md): 실제 검증 범위와 남은 항목
-- [도구·라이선스 기록](docs/DEPENDENCIES.md): 의존성 버전과 사용 조건
-- [AI 작업 규칙](AGENTS.md) · [코드 안내서](docs/CODEBASE_MAP.md) · [설계 설명](docs/ARCHITECTURE.md)
+**플랫폼·배포**
+
+| 문서 | 내용 |
+| --- | --- |
+| [Android 결제·광고·동의](docs/ANDROID_SERVICES.md) | 고정 SDK, 로컬 설정, 구매 계약, 샘플 광고 진단 |
+| [게임 서비스 안내](docs/GAME_SERVICES.md) | 로그인·업적·리더보드 API, Mock·네이티브 연동 요건 |
+| [Android Play Games 설정](docs/ANDROID_PLAY_GAMES.md) | Gradle 진단 빌드, Console ID·OAuth·테스터, 실기기 검증 |
+| [스토어 배포 안내](docs/STORE_RELEASE.md) | Google Play·App Store 요건, 배포 프리셋, 출시 점검표 |
+
+**구조·템플릿 관리**
+
+| 문서 | 내용 |
+| --- | --- |
+| [코드 지도](docs/CODEBASE_MAP.md) | 작업별 시작 파일, 설정 전파, 검증 명령 |
+| [구조와 계약](docs/ARCHITECTURE.md) | 초기화·저장·서비스 등 공통 계층의 설계 규칙 |
+| [의존성과 라이선스](docs/DEPENDENCIES.md) | 버전, 출처, 라이선스, 호환성 기록 |
+| [템플릿 적용 절차](docs/template/APPLYING.md) | 새 게임 적용, 출처 기록, 버전 업데이트 |
+| [변경 기록](docs/template/CHANGELOG.md) | 템플릿 버전별 변경 내용 |
+| [검증 기록](docs/template/VALIDATION.md) | 실제 검증 범위와 남은 항목 |
+| [AI 작업 규칙](AGENTS.md) | AI 에이전트가 따르는 저장소 지침 |

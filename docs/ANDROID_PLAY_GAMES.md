@@ -1,8 +1,8 @@
-# Android Play Games 네이티브 연결
+# Android Play Games 설정
 
 기준: Godot **4.7.2**, Play Games 플러그인 **v3.4.0**, Google SDK **22.1.0**, Gson **2.14.0**.
 Debug·Release 기기 AAR 로딩은 확인했고, 실제 Google 계정·업적·리더보드는 Play Console 설정 후 검증해야 한다.
-세 SDK 동시 빌드는 [Android 결제·광고 안내](ANDROID_SERVICES.md), 버전·체크섬은 [DEPENDENCIES.md](DEPENDENCIES.md), 실제 결과는 [VALIDATION.md](template/VALIDATION.md)를 참고한다.
+세 SDK 동시 빌드는 [Android 결제·광고 안내](ANDROID_SERVICES.md), 버전·체크섬은 [의존성과 라이선스](DEPENDENCIES.md), 실제 결과는 [검증 기록](template/VALIDATION.md)을 참고한다.
 
 ## Gradle 내보내기와 진단 앱
 

@@ -1,6 +1,6 @@
-# Android 결제·광고·동의 연동
+# Android 결제·광고·동의
 
-기준: Godot **4.7.2**, 템플릿 **0.7.0**. iOS 결제·광고 바이너리는 없다. 스토어 제출은 [STORE_RELEASE.md](STORE_RELEASE.md), 실제 검증 범위는 [검증 기록](template/VALIDATION.md)을 참고한다.
+기준: Godot **4.7.2**, 템플릿 **0.7.0**. iOS 결제·광고 바이너리는 없다. 스토어 제출은 [스토어 배포 안내](STORE_RELEASE.md), 실제 검증 범위는 [검증 기록](template/VALIDATION.md)을 참고한다.
 게임 코드는 `App.billing`, `App.ads`, `App.privacy`만 사용한다.
 
 ## 고정 의존성과 기본 설정
@@ -19,7 +19,7 @@
 4. 필요한 기능의 `billing/include_sdk`, `ads/include_sdk`, `game_services/include_sdk`를 `true`로 켠다(개발용 `Android` 프리셋은 모두 `false`, 스토어 프리셋은 기능 플래그에 맞춰 자동 설정).
 5. Google Play 상품·테스터와 아래 로컬 설정을 준비한다. 광고는 먼저 Google 샘플 ID로 확인한다.
 
-게임 서비스 설정은 [ANDROID_PLAY_GAMES.md](ANDROID_PLAY_GAMES.md)를 따른다.
+게임 서비스 설정은 [Android Play Games 설정](ANDROID_PLAY_GAMES.md)을 따른다.
 결제·광고 로컬 설정은 Git 제외 파일인 `config/android.local.cfg`에 작성한다.
 
 ```ini

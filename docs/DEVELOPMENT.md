@@ -1,7 +1,7 @@
-# 개발 상세 안내
+# 개발 안내
 
 처음 실행하는 방법은 [README](../README.md)를 먼저 본다.
-이 문서는 설정, API, 모바일 빌드와 배포를 다룬다. 파일 경로와 명령은 모두 저장소 루트 기준이다.
+기능별 구현 방법은 [자주 하는 작업](HOWTO.md)에 있다. 이 문서는 요구 환경, 폴더 구조, 설정, 모바일 빌드를 다룬다. 파일 경로와 명령은 모두 저장소 루트 기준이다.
 
 ## 목적
 
@@ -10,9 +10,9 @@
 
 **현재 상태 (0.7.0):**
 - **제공 기능:** 게임 스켈레톤 예제, 저장 백업·복구 팝업, 기기 언어 자동 적용, Android GPGS·Google Play Billing·AdMob·UMP 고정 연동, Google Play(AAB) 배포 프리셋, 시작 시 미완료 구매 동기화.
-- **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([STORE_RELEASE.md](STORE_RELEASE.md), [ANDROID_SERVICES.md](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
+- **미검증·미지원:** Play Console 실제 상품·계정 기능, iOS 네이티브 기능([스토어 배포 안내](STORE_RELEASE.md), [Android 결제·광고·동의](ANDROID_SERVICES.md), [검증 기록](template/VALIDATION.md) 참고).
 
-## 요구 사항
+## 요구 환경
 
 - **Godot 4.7.2 Standard** (GDScript, 설치 검증값: `4.7.2.stable.official.ed1daf0bf`)
 - **4.7.2 export templates** (다른 버전과 혼용 금지)
@@ -34,7 +34,7 @@
 
 Godot Engine은 **MIT** 라이선스다([저장소](https://github.com/godotengine/godot), [4.7.2 내려받기](https://godotengine.org/download/archive/4.7.2-stable/), [라이선스 고지](https://godotengine.org/license/)). 4.7.2 Standard와 같은 버전의 export templates를 함께 설치하며, 배포 시 엔진의 제3자 라이선스 고지를 보존해야 한다. 데모 WAV는 자체 생성한 단순 사인파다.
 
-정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [DEPENDENCIES.md](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
+정확한 의존성·라이선스·하위 SDK 목록은 [README의 Dependency BOM](../README.md#dependency-bom)과 [의존성과 라이선스](DEPENDENCIES.md#채택-bom--mobile-template-bom-v070)에서 확인한다. 기본 Android 프리셋의 SDK 포함 옵션과 `*_native_verified`는 모두 `false`이며, iOS 네이티브와 외부 분석·리뷰 SDK는 아직 없다.
 
 ## 아키텍처
 
@@ -52,9 +52,9 @@ Godot Plugin / Native SDK (Android Gradle 옵션 포함)
 
 > 게임 코드는 모바일 플랫폼 플러그인에 직접 의존하면 안 된다.
 
-상세 설계는 [ARCHITECTURE.md](ARCHITECTURE.md), AI 에이전트 진입 경로는 [AGENTS.md](../AGENTS.md)와 [CODEBASE_MAP.md](CODEBASE_MAP.md)를 참고한다.
+상세 설계는 [구조와 계약](ARCHITECTURE.md), AI 에이전트 진입 경로는 [AI 작업 규칙](../AGENTS.md)과 [코드 지도](CODEBASE_MAP.md)를 참고한다.
 
-## 디렉터리 구조
+## 폴더 구조
 
 ```text
 addons/                 고정 Android GPGS·Billing·AdMob AAR와 내보내기 연결
@@ -82,7 +82,8 @@ tests/                  실제 SceneTree 통합 검사, fixtures/ 검사용 스�
 tools/                  새 게임 시작(new_game.sh), 설정 동기화(configure.gd), 문서 링크·버전 표기 검사(check_docs.py)
 .github/workflows/      headless 통합 검사 CI
 docs/                   설계, 의존성 기록, 개발 안내
-  template/             템플릿 적용 절차, 변경 기록, 구현 계획·검증 기록
+  game/                 게임 기획·결정·검증 기록 양식(파생 게임이 채움)
+  template/             템플릿 적용 절차, 변경 기록, 검증 기록
 ```
 
 ## 시작하기
@@ -112,7 +113,7 @@ python3 tools/check_docs.py
 
 - **포트:** Godot AI 독의 포트가 HTTP 8642·WS 9500인지 본다. 예전 버전을 쓰던 Mac은 8000으로 남아 있을 수 있으니 독에서 8642·9500으로 바꾸고 **Apply and Restart Server**를 누른다. 다른 프로그램이 8642를 쓰고 있어 바꿔야 한다면 `.mcp.json`과 `.codex/config.toml`의 `--port`도 같은 값으로 바꾼다.
 - **자동 수정 끄기:** 독의 **Keep this project's clients up to date**를 끈다. 켜 두면 포트나 설정을 바꿀 때 편집기가 `.mcp.json`·`.codex/config.toml`을 직접 고쳐 저장소에 의도하지 않은 변경이 생긴다.
-- **업데이트:** 독의 Update 버튼은 쓰지 않는다. 애드온만 바뀌어 두 클라이언트 설정의 버전과 어긋난다. 갱신 절차는 [DEPENDENCIES.md](DEPENDENCIES.md)를 따른다.
+- **업데이트:** 독의 Update 버튼은 쓰지 않는다. 애드온만 바뀌어 두 클라이언트 설정의 버전과 어긋난다. 갱신 절차는 [의존성과 라이선스](DEPENDENCIES.md)를 따른다.
 - **macOS 무인 실행:** 4.6.0 릴리스 노트에 따르면 화면이 잠긴 동안 일부 명령이 시간 초과될 수 있다(App Nap을 끄면 정상이었다는 보고). AI가 Mac에서 무인으로 편집기를 쓸 때 연결이 안 되면 headless 명령으로 진행한다.
 
 1. `uvx --version`으로 uv **0.9.25 이상**(Python 3.11–3.14)을 확인한다. 첫 연결 시 PyPI에서 서버와 의존성을 내려받는다([uv 설치](https://docs.astral.sh/uv/getting-started/installation/)).
@@ -147,7 +148,7 @@ Godot은 `GODOT` 환경변수, PATH의 `godot`, macOS 기본 경로(`/Applicatio
 2. [examples/game_skeleton](../examples/game_skeleton/README.md)을 `game/`에 복사하거나 `game/main.tscn`을 직접 만들어 `app/main_scene`에 지정한다.
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
 4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
-5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
+5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([진행 저장과 세이브 구조 변경](HOWTO.md#진행-저장과-세이브-구조-변경)).
 6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(iOS·스토어·Web 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.
 
@@ -195,7 +196,7 @@ godot --headless --path . --script res://tools/configure.gd
 - `Android Google Play`(AAB) 프리셋이 없으면 새로 만들고 Gradle·SDK 포함 옵션을 기능 플래그에 맞춘다.
 - 개발 전용 `Web` 프리셋(스레드 없음, 모바일용 ETC2/ASTC 텍스처 포함)을 맞춘다([휴대폰 브라우저로 확인하기](#휴대폰-브라우저로-확인하기-web-개발-전용)).
 - 서명 설정과 진단(`probe`) 프리셋은 건드리지 않는다. 기존 `export_presets.cfg` 파싱에 실패하면 파일을 덮어쓰지 않고 종료한다.
-- 스토어 제출마다 `build_number`를 올리고 다시 실행한다([STORE_RELEASE.md](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
+- 스토어 제출마다 `build_number`를 올리고 다시 실행한다([스토어 배포 안내](STORE_RELEASE.md)). 기능 플래그는 앱 재시작 후 적용된다.
 
 ## Android 준비
 
@@ -225,7 +226,7 @@ sdkmanager --sdk_root=<android_sdk_path> "platform-tools" "build-tools;36.1.0" "
 4. **Project → Export… → Android**에서 ETC2/ASTC 경고가 보이면 `Import ETC2 ASTC`를 켠다.
 5. 휴대폰의 USB 디버깅을 켜고 연결한 뒤 Godot의 Android 실행 버튼으로 디버그 앱을 설치한다(기기가 안 보이면 `adb devices` 확인).
 
-- **권한:** 기본 프리셋은 `VIBRATE`만 쓴다. 네이티브 SDK를 넣으면 AAR 매니페스트 권한이 병합되므로 최종 merged manifest를 확인한다([ANDROID_SERVICES.md](ANDROID_SERVICES.md)).
+- **권한:** 기본 프리셋은 `VIBRATE`만 쓴다. 네이티브 SDK를 넣으면 AAR 매니페스트 권한이 병합되므로 최종 merged manifest를 확인한다([Android 결제·광고·동의](ANDROID_SERVICES.md)).
 - **네이티브 테스트:** Billing·AdMob·Play Games AAR는 `addons/`에 내장되어 있다. Play Console 내부 테스트 트랙으로 구매·복원을 확인하고, AdMob은 Google 샘플 ID(`use_test_ads=true`)로 먼저 테스트한다.
 - **서명 키:** 저장소 밖에서 관리하며 릴리스에 디버그 키를 쓰지 않는다. `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER`, `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` 환경변수로 주입할 수 있다(`export_credentials.cfg`·keystore는 `.gitignore` 대상).
 
@@ -241,88 +242,6 @@ sdkmanager --sdk_root=<android_sdk_path> "platform-tools" "build-tools;36.1.0" "
 
 - **결제·광고:** StoreKit/IAP는 App Store Connect 상품·sandbox 계정·entitlement 검증이 필요하며, StoreKit 2 0.2는 Experimental 단계라 제외했다. AdMob·UMP·ATT는 추후 광고 어댑터 선정 시 연동하며, Mock 동의는 실제 ATT 권한을 요청하지 않는다.
 - **보안:** 인증서, `.p12`, `.p8`, 프로비저닝 프로필, 비밀번호는 커밋하지 않는다.
-
-## 광고
-
-```gdscript
-if App.ads.is_rewarded_ready():
-    App.ads.show_rewarded("revive")
-App.ads.show_interstitial("between_rounds")
-```
-
-- `rewarded_completed(placement_id)`: 보상은 반드시 이 신호에서만 지급한다.
-- `rewarded_failed(placement_id, reason)`: 비활성, 동의 부족, `busy`/`not_ready`, Mock 오류 시 발생한다.
-- `interstitial_closed(placement_id)`, `ad_failed(placement_id, reason)`: 전면 광고 닫힘과 일반 오류 신호다.
-- Mock은 0.3초 뒤 결과를 반환하며 화면과 개발 로그에서 확인할 수 있다.
-- 배너는 API만 있고 `banner_not_implemented`로 실패한다. App Open·Native 광고는 지원하지 않는다.
-
-## 인앱 결제
-
-```gdscript
-App.billing.purchase("REMOVE_ADS")
-App.billing.restore_purchases()
-```
-
-상품 타입은 `consumable`, `non_consumable`, `subscription`이다. 게임은 논리 ID만 넘기고, 서비스가 현재 스토어(`GameConfig.store()`: `google_play` / `app_store`)의 상품 ID로 매핑한다. 구매·복원은 한 번에 하나씩만 진행하며 없는 상품은 `invalid_product`로 실패한다.
-
-- 신호: `purchase_completed(product_id, transaction)`, `purchase_cancelled(product_id)`, `purchase_failed(product_id, reason)`, `restore_completed(transactions)`, `restore_failed(reason)`.
-- **Mock:** 거래 Dictionary에 `transaction_id`, `product_id`, `store_id`, `type`, `mock=true`가 담긴다. Mock 복원은 **현재 실행 세션**의 비소모성·구독 상품만 반환한다.
-- **Android 네이티브:** 가격·offer 조회, 대기(`pending`), 취소, 복원, acknowledge/consume을 지원한다. `transaction_received`는 미검증 수신이므로 게임(또는 서버)이 검증·중복 지급 방지·저장을 끝낸 뒤 `finish_purchase(token)`을 호출한다.
-- **미완료 거래 동기화:** 앱 시작·재개 시 보유 구매를 조용히 조회해 미완료 거래를 `transaction_received`로 다시 보낸다(`restore_completed`는 발생하지 않음). 신호 연결 전에 도착한 거래는 `App.billing.get_unfinished_transactions()`로 확인한다([purchase_ledger 예제](../examples/purchase_ledger/README.md), [구매 API 계약](ANDROID_SERVICES.md#google-play-billing-계약)).
-- 영수증 검증 서버와 게임별 보상·구독 만료 정책은 포함하지 않는다. 중복 지급 방지와 영구 권한은 게임이 직접 관리한다.
-
-## Mock 서비스
-
-데스크톱 디버그는 기본이 `mode="mock"`이다(`Engine.is_editor_hint()`가 `false`여도 동작). 모바일 디버그에서 Mock을 쓰려면 `allow_mobile_debug_mocks=true`를 추가한다.
-**릴리스 빌드에서는 어떤 설정을 해도 Mock이 선택되지 않으며**, `MockBillingAdapter` 직접 호출도 차단된다.
-Android 네이티브는 SDK 포함 옵션·`mode`·`*_native_verified`가 모두 맞을 때만 활성화되고, 아니면 `unavailable`이 된다.
-
-```gdscript
-App.billing.set_mock_result("cancel") # success / cancel / error, 다음 요청에만 적용
-App.billing.purchase("REMOVE_ADS")
-App.ads.set_mock_result("error")
-App.privacy.set_mock_status("denied")
-App.privacy.request_consent()
-App.analytics.track_event("level_started", {"level": 1})
-App.analytics.set_user_property("language", "ko")
-App.review.request_review()
-```
-
-- `Privacy` 초기 상태는 `unknown`이다. 광고 자격은 `can_request_ads()`, 분석 허용은 `can_use_services()`로 구분한다.
-- 네이티브 UMP의 `ads_allowed`는 광고 요청 자격만 뜻하며 분석 동의가 아니다. `privacy_enabled=false`여도 광고·분석은 차단된다.
-- 분석 Mock은 이벤트·속성 이름만 로그에 남기고 값은 출력하지 않는다. 리뷰의 `mock_requested`는 실제 창 표시나 작성 완료를 뜻하지 않는다.
-
-## 저장과 설정
-
-```gdscript
-SaveManager.set_value("progress", {"level": 2})
-var error := SaveManager.save_slot()
-SaveManager.load_slot()
-Settings.set_setting("bgm_volume", 0.7)
-Settings.set_setting("haptics_enabled", true)
-```
-
-- **저장 형식:** `user://save.json` 단일 슬롯, `{ "version": 1, "data": {...} }`. JSON 호환 타입만 쓰며 불러온 숫자는 `float`일 수 있어 정수는 `int(...)`로 읽는다.
-- **자동 저장:** `set_value()`가 변경 표시를 남기며 30초마다, 앱 일시정지 시, 종료 시 자동 저장한다(`data`를 직접 수정했으면 `mark_dirty()` 호출).
-- **백업·복구:** `.tmp` 파일에 쓴 뒤 이름을 바꾸고 직전 파일을 `save.json.bak`으로 남긴다. 원본이 없거나 손상되면 `.bak`으로 복구하고 `recovered_from_backup(error)`를 보낸다(버전·마이그레이션 오류는 백업으로 되돌리지 않음).
-- **복구 실패:** 기존 파일을 보존하고 쓰기를 차단한 채 `bootstrap`이 `SaveRecoveryPopup`(다시 시도 / 두 번 눌러 새로 시작)을 띄운다. 새로 시작하면 손상 원본을 `save.json.unreadable`로 보관한다. 팝업 문구는 `SAVE_RECOVERY_*` 번역 키로 바꿀 수 있고, `[save] recovery_popup=false`면 게임이 직접 `reset_slot()` 흐름을 구현한다.
-- **한계:** 암호화, 클라우드 저장, 갑작스러운 전원 차단 보호, 다중 프로세스 동시 쓰기는 제공하지 않는다. 저장 실패 시 `save_failed`/`load_failed` 신호를 보내며 종료 저장에 실패하면 자동 종료를 보류한다.
-
-게임별 스키마와 마이그레이션은 `config/game.cfg`의 `app/init_script`에 지정한 `RefCounted` 스크립트의 `before_app_initialize()`에서 등록한다. `bootstrap`이 `App.initialize()` 직전에 호출하며, F6으로 게임 장면만 실행하면 호출되지 않으므로 저장 확인은 F5로 한다. 스크립트 오류가 나면 로그만 남기고 계속 진행하므로 더 높은 버전의 저장 파일은 불러오기 실패(쓰기 차단)가 된다.
-
-```gdscript
-# game/game_init.gd — config: init_script="res://game/game_init.gd"
-extends RefCounted
-
-func before_app_initialize() -> void:
-    SaveManager.schema_version = 2
-    SaveManager.register_migration(1, func(old: Dictionary) -> Dictionary:
-        old["new_field"] = 0
-        return old)
-```
-
-- **`Settings`:** `user://settings.cfg`에 변경 즉시 저장한다(BGM·SFX·UI 볼륨, `haptics_enabled`, `language`, 게임 옵션). `language` 기본값은 빈 값(기기 언어)이며 번역이 없는 언어는 `en`으로 표시된다(`.po` 등록 예시는 [game_skeleton](../examples/game_skeleton/README.md) 참고, 목록 변경은 `SettingsPanel.languages`).
-- **`AudioManager`:** BGM 1개, SFX·UI 최대 16개를 동시에 재생한다. 반복 여부는 `AudioStream` 리소스에서 정한다.
 
 ## 내보내기
 
@@ -364,7 +283,7 @@ Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화�
 
 ## 알려진 제약 사항
 
-- 실제 스토어 구매·계정 기능, iOS 네이티브, 전체 Safe Area·뒤로가기·회전·진동·생명주기 조합은 미검증이다([VALIDATION.md](template/VALIDATION.md)).
+- 실제 스토어 구매·계정 기능, iOS 네이티브, 전체 Safe Area·뒤로가기·회전·진동·생명주기 조합은 미검증이다([검증 기록](template/VALIDATION.md)).
 - `SafeArea`는 전체화면 모바일 캔버스 기준이다(다중 창·특수 뷰포트는 게임에서 보완).
 - `SceneManager`는 두 프레임 뒤 메인 스레드에서 로드한다. 큰 장면은 잠시 멈출 수 있으며 비동기 스트리밍은 지원하지 않는다.
 - UMP의 필수(REQUIRED) 동의 화면·거부·설정 변경은 추가 기기 검증이 필요하다. iOS ATT는 없다.
@@ -388,4 +307,4 @@ Android SDK나 USB 연결 없이 같은 Wi-Fi의 휴대폰 브라우저로 화�
 | Android build-tools 오류 | Android SDK Path, `adb`/`apksigner`, 4.7.2 export templates 설치 |
 | iOS 내보내기 실패 | `ios.zip`, 전체 Xcode, Team ID, 프로비저닝 |
 
-의존성 기록은 [DEPENDENCIES.md](DEPENDENCIES.md), 검증 범위는 [VALIDATION.md](template/VALIDATION.md)에서 확인한다.
+의존성 기록은 [의존성과 라이선스](DEPENDENCIES.md), 검증 범위는 [검증 기록](template/VALIDATION.md)에서 확인한다.

@@ -1,7 +1,7 @@
 # 템플릿 적용 절차
 
 이 템플릿을 새 게임이나 기존 게임 저장소에 적용하고, 이후 템플릿 버전을 올릴 때 따르는 절차다.
-사람과 AI 에이전트 모두 이 문서를 기준으로 삼는다. 버전별 변경은 [CHANGELOG.md](CHANGELOG.md) 참고.
+사람과 AI 에이전트 모두 이 문서를 기준으로 삼는다. 버전별 변경은 [변경 기록](CHANGELOG.md) 참고.
 
 ## 원칙
 
@@ -56,7 +56,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | `scenes/bootstrap.*` | 진입점(수정 금지). 게임 초기화는 `app/init_script` 훅 사용 |
 | `demo/` | 데모·전환 확인 화면과 테스트 음원(지우면 `tests/integration.tscn` 실패), `demo/probes/`의 `pgs_probe`·`android_services_probe` 진단 장면. 게임 장면을 쓰면 iOS·스토어·Web 프리셋에서 자동 제외(진단 프리셋을 복제하는 개발용 Android 프리셋은 유지) |
 | `tests/` | 프레임워크 회귀 검사(게임 검사는 `game/tests/`에 별도 작성) |
-| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
+| `docs/ARCHITECTURE.md`, `docs/CODEBASE_MAP.md`, `docs/DEVELOPMENT.md`, `docs/HOWTO.md`, `docs/DEPENDENCIES.md`, `docs/GAME_SERVICES.md`, `docs/ANDROID_PLAY_GAMES.md`, `docs/ANDROID_SERVICES.md`, `docs/STORE_RELEASE.md` | 프레임워크 계약·의존성 근거·스토어 배포 절차 |
 | `docs/template/` | 출처 버전의 적용 절차·변경 기록·검증 기록(읽기 전용 참고) |
 
 ### 게임에 맞게 수정·작성
@@ -64,6 +64,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | 경로 | 처리 방법 |
 | --- | --- |
 | `game/` | 게임 코드 위치(`game/README.md`의 API 안내 유지). 게임 검사는 `game/tests/`(내보내기 제외) |
+| `docs/game/` | 게임 기획·출처·검증 기록. 양식을 채우고, 업데이트할 때 덮어쓰지 않는다 |
 | `config/game.cfg`, `config/products.json` | 아래 4단계에 따라 게임 값으로 수정 |
 | `config/*.local.cfg` | 운영 ID·공개 키·`*_native_verified` 로컬 설정(Git·내보내기 제외) |
 | `README.md` | 게임 소개로 교체 가능(개발 문서 링크와 `Dependency BOM` 섹션은 유지) |
@@ -79,7 +80,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot /tmp/godot-mobile-tem
 | `.github/workflows/ci.yml` | headless 통합 검사·`configure.gd` 동기화·문서 링크 검사 |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | Godot 캐시·빌드·서명 파일 제외 규칙 |
 
-게임의 구현 계획과 검증 기록은 `docs/IMPLEMENTATION_PLAN.md`, `docs/VALIDATION.md` 등 게임 전용 문서로 따로 만든다.
+게임의 기획·구현 계획·검증 기록은 `docs/game/`에 둔다.
 
 ## 4. 게임에 맞게 설정하기
 
@@ -97,25 +98,21 @@ tools/new_game.sh "내 게임" com.mystudio.mygame portrait
 
 1. `config/game.cfg`의 `[app]`을 수정한다: `name`, `version`(앱 버전), `build_number`, `android_package`, `ios_bundle`(`com.example.*` 금지), `orientation`, `main_scene`.
 2. 쓰지 않는 기능은 `[features]`에서 `false`로 끈다. 상품은 `config/products.json`에 정의하며(`android`, `ios` 키), 배포 프리셋의 SDK 포함 옵션은 이 플래그에 맞춰 자동 설정된다. 결제를 켜 두면 예제 상품의 `com.example.*` ID도 게임 ID로 바꾸거나 예제 상품을 지운다.
-3. 새 게임은 [examples/game_skeleton](../../examples/game_skeleton/README.md)을 `game/`에 복사해 시작한다. 직접 만든다면 저장 스키마·마이그레이션이 필요할 때 초기화 스크립트를 작성해 `[app] init_script`에 지정한다([game/README.md](../../game/README.md)).
+3. 새 게임은 [examples/game_skeleton](../../examples/game_skeleton/README.md)을 `game/`에 복사해 시작한다. 직접 만든다면 저장 스키마·마이그레이션이 필요할 때 초기화 스크립트를 작성해 `[app] init_script`에 지정한다([게임 폴더 안내](../../game/README.md)).
 4. `tools/configure.gd`를 실행해 `project.godot`과 `export_presets.cfg`에 반영하고 diff를 확인한다.
 
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 ```
 
-- 실제 게임 서비스 ID와 서명 정보는 Git에 넣지 않는다([DEVELOPMENT.md](../DEVELOPMENT.md#설정), [ANDROID_PLAY_GAMES.md](../ANDROID_PLAY_GAMES.md)).
+- 실제 게임 서비스 ID와 서명 정보는 Git에 넣지 않는다([개발 안내](../DEVELOPMENT.md#설정), [Android Play Games 설정](../ANDROID_PLAY_GAMES.md)).
 - `main_scene`을 게임 장면으로 바꾸고 `tools/configure.gd`를 실행하면 배포 프리셋에서 데모 파일이 빠진다.
 - 이때 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 configure가 파일을 바꾸지 않고 종료 코드 1로 끝나며 남은 항목을 출력한다. 출력된 값을 게임 ID로 바꾼 뒤 다시 실행한다.
-- 결제를 쓰면 [examples/purchase_ledger](../../examples/purchase_ledger/README.md)를 `game/`에 복사하고, 출시 전 [STORE_RELEASE.md](../STORE_RELEASE.md) 점검표를 확인한다.
+- 결제를 쓰면 [examples/purchase_ledger](../../examples/purchase_ledger/README.md)를 `game/`에 복사하고, 출시 전 [스토어 배포 안내](../STORE_RELEASE.md) 점검표를 확인한다.
 
 ## 5. 출처 기록
 
-게임의 `AGENTS.md` 프로젝트 정보에 아래 한 줄을 남긴다. 템플릿 파일을 의도적으로 수정·제외했다면 같은 곳에 짧게 적는다.
-
-```text
-- Template: godot-mobile-template v0.7.0 (https://github.com/harpuria/godot-mobile-template, commit <hash>), applied <YYYY-MM-DD>.
-```
+[게임 문서](../game/README.md)의 **출처** 표에 템플릿 저장소, 버전·태그, 커밋 해시, 적용 날짜를 기록한다. 템플릿 파일을 의도적으로 수정·제외했다면 같은 표에 적는다.
 
 ## 6. 검증
 
@@ -134,7 +131,7 @@ python3 tools/check_docs.py
 
 ## 템플릿 버전 업데이트
 
-1. 현재 버전과 목표 버전 사이의 [CHANGELOG.md](CHANGELOG.md), 특히 “파생 게임 업데이트 시 주의”를 읽는다.
+1. 현재 버전과 목표 버전 사이의 [변경 기록](CHANGELOG.md), 특히 “파생 게임 업데이트 시 주의”를 읽는다.
 2. 템플릿 clone에서 두 버전 사이의 프레임워크 변경만 확인한다.
 
 ```bash
@@ -142,5 +139,5 @@ git -C /tmp/godot-mobile-template fetch --tags
 git -C /tmp/godot-mobile-template diff v0.6.0 v0.7.0 -- autoload core services ui scenes demo tests tools addons examples native project.godot export_presets.cfg docs .github
 ```
 
-3. 프레임워크 경로의 변경만 반영한다(`game/`, 게임이 바꾼 `config/` 값, 게임 문서는 덮어쓰지 않고 `config/game.cfg`는 새 키만 추가).
-4. 위 검증 명령을 실행하고 F5로 확인한 뒤 출처 기록의 버전·커밋 해시·날짜를 갱신한다.
+3. 프레임워크 경로의 변경만 반영한다(`game/`, `docs/game/`, 게임이 바꾼 `config/` 값, 게임 문서는 덮어쓰지 않고 `config/game.cfg`는 새 키만 추가).
+4. 위 검증 명령을 실행하고 F5로 확인한 뒤 [게임 문서](../game/README.md)의 출처 표를 갱신한다. 예전 버전에서 `AGENTS.md`에 적어 둔 출처가 있으면 이 표로 옮긴다.

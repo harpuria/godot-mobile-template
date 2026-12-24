@@ -1,7 +1,7 @@
-# Dependency 조사 및 Compatibility BOM
+# 의존성과 라이선스
 
 최종 Android 통합 확인일: **2026-10-21**. 최신 버전 재확인일: **2026-12-16**. 기준 엔진: **Godot 4.7.2**, Template: **0.7.0**.
-초기 조사는 2026-09-16, GPGS 최초 설치는 2026-10-01이다. 날짜별 실제 검사 결과는 [VALIDATION.md](template/VALIDATION.md)를 따른다.
+초기 조사는 2026-09-16, GPGS 최초 설치는 2026-10-01이다. 날짜별 실제 검사 결과는 [검증 기록](template/VALIDATION.md)을 따른다.
 
 Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, 공식 `godot-ai-v4-plugin.zip`의 SHA-256은 `3b47ea425873a76de25b67d1920913290d5ac59dafdf6a3f84046e53d436b9b3`, 의존성 기준일(`plugin.cfg`의 `dependency_cutoff`)은 `2026-12-15T14:25:37Z`이다. 2026-12-16에 공식 `godot-ai-v4-plugin.manifest.json`의 RSA 서명을 `openssl dgst -sha256 -verify`로 확인했다. 공개 키는 v4.6.2 소스의 `release_verify.py`에 있는 키이며 SPKI SHA-256 `84ebbd811f3a12c09ff4e236bbbbb9310fc23e03fcfc3717ba546747d0d21072`로, 이전 4.4.2 애드온에 내장된 키와 같다. ZIP 해시와 파일 345개의 해시·목록을 manifest와 대조했고 저장소의 `addons/godot_ai/`도 같은 345개 파일이다(이전 4.4.2: commit `423954f4314e250fa2602525d461debc91b1a173`, ZIP SHA-256 `93b976b68df03352073d36c30b6daa593cdc42322cd10f6dacdec10d049ac9a0`).
 
@@ -20,7 +20,7 @@ Godot AI 4.6.2의 원본 commit은 `a41fa126cc115ce23837bbf26101751bc0d6924a`, �
 | 구성 | 고정 버전 | 플랫폼 | 상태 / 호환성 근거 |
 | --- | --- | --- | --- |
 | Godot / GDScript | 4.7.2 | All | Locked; 엔진 버전 유지 |
-| [Godot AI](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | 4.6.2 (애드온·Python 서버) | 에디터 전용, 모바일 SDK 없음 | MIT. Godot 4.7 이상 지원. 서명된 플러그인 ZIP 검증, CI에서 Godot 4.7.2 import·검사 통과. 실제 MCP 클라이언트 연결은 미확인([VALIDATION](template/VALIDATION.md)) |
+| [Godot AI](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) | 4.6.2 (애드온·Python 서버) | 에디터 전용, 모바일 SDK 없음 | MIT. Godot 4.7 이상 지원. 서명된 플러그인 ZIP 검증, CI에서 Godot 4.7.2 import·검사 통과. 실제 MCP 클라이언트 연결은 미확인([검증 기록](template/VALIDATION.md)) |
 | 공통 Service / Mock / Adapter | Template 0.7.0 | All | In-repo |
 | Godot Play Game Services | v3.4.0 | Android | MIT, AAR 유지; SDK 갱신 후 JNI·기기 로딩 확인, 계정 기능 미검증 |
 | Google Play Games Services v2 | 22.1.0 | Android | Installed, export opt-in |
@@ -208,7 +208,7 @@ Android 기기 로딩은 통과했지만 Google 계정 기능과 iOS Game Center
 - [GodotApplePlugins](https://github.com/migueldeicaza/GodotApplePlugins)는 iOS **17.0+**를 요구하는 별도 MIT 대안이다.
   현재 Adapter와 API가 다르고 정확한 release/native BOM을 이번 변경에서 채택하지 않았으므로 **Deferred**다.
 
-API와 후속 설치 절차는 [GAME_SERVICES.md](GAME_SERVICES.md)를 따른다.
+API와 후속 설치 절차는 [게임 서비스 안내](GAME_SERVICES.md)를 따른다.
 
 ## Export toolchain 참고
 
@@ -226,5 +226,5 @@ iOS는 **macOS + Xcode + 엔진과 일치하는 export templates**가 필요하�
 6. 기기/OS/툴체인/테스트 날짜와 결과를 기록하고 검증한 조합 전체를 README/BOM에 반영한다.
 7. Template 버전을 갱신한다. 자동 latest 업데이트와 조용한 엔진 업그레이드는 금지한다.
 
-Android Play Games의 export·기기 로딩 결과는 [VALIDATION.md](template/VALIDATION.md)에 별도로 기록했다.
+Android Play Games의 export·기기 로딩 결과는 [검증 기록](template/VALIDATION.md)에 별도로 기록했다.
 Google 계정 기능 및 다른 native 후보의 호환성이 검증된 것으로 확대 해석하지 않는다.

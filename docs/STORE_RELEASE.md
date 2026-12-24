@@ -26,16 +26,6 @@ godot --headless --path . --export-release 'Android Google Play' build/android/g
 
 Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이거나 샘플 광고(`use_test_ads=true`)를 쓰면 경고가 뜬다. 경고가 난 산출물은 스토어에 올리지 않는다. 운영 값은 Git 제외 파일인 `config/android.local.cfg`, `config/game_services.local.cfg`에 둔다.
 
-## 공통 출시 점검
-
-- [ ] `app/name`, `version`, `build_number`, `android_package`, `ios_bundle`이 게임 값이고 `com.example.*`가 없다. `main_scene`이 게임 장면이면 `tools/configure.gd`가 남은 `com.example` 패키지·번들·상품 ID를 오류로 막는다.
-- [ ] `services/mode="native"`이며 사용할 기능의 `android_mode`·`android_native_verified`를 로컬 설정에서 켰다.
-- [ ] `transaction_received` → 검증·지급 기록 저장 → `finish_purchase()` 흐름을 구현했다([purchase_ledger 예제](../examples/purchase_ledger/README.md)).
-- [ ] 게임 시작 시 `App.billing.get_unfinished_transactions()`도 같은 경로로 처리한다(신호 연결 전 도착 거래 대응).
-- [ ] 실제 광고 ID와 UMP 동의 화면·거부·개인정보 설정 변경을 실기기에서 확인했다.
-- [ ] 아이콘·스플래시·스크린샷을 게임 리소스로 교체했다(`icon.svg`는 템플릿 기본 아이콘).
-- [ ] 한국 출시: 게임물 등급분류(자체등급분류)와 확률형 아이템 확률 표시 의무를 확인했다.
-
 ## Google Play
 
 **템플릿 상태:** GPGS·Billing·AdMob·UMP AAR 내장, Debug·Release 로딩과 샘플 광고 확인. 실제 구매·계정은 게임별 검증 필요.
@@ -47,12 +37,7 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 | AAB 업로드, 64-bit | `Android Google Play` 프리셋: AAB, `arm64-v8a` |
 | 16 KB 메모리 페이지 지원 | AAR에 네이티브 `.so` 없음(엔진은 4.7.2 템플릿). 최종 AAB를 Play Console의 App bundle explorer로 확인 |
 
-게임에서 할 일:
-- Play App Signing과 upload key를 설정하고 keystore는 환경변수로 주입한다([DEVELOPMENT.md](DEVELOPMENT.md#android-준비)).
-- Play Games 사용 시 Play App Signing 인증서 SHA-1로 OAuth credential을 추가한다([ANDROID_PLAY_GAMES.md](ANDROID_PLAY_GAMES.md)).
-- Ads SDK가 `AD_ID` 권한을 병합한다. Play Console의 광고 ID 선언·Data safety·대상 연령을 작성한다(아동 대상이면 Families 정책과 `tag_for_under_age_of_consent` 검토).
-- 내부 테스트 트랙에서 라이선스 테스터로 구매·취소·복원·구독을 확인한다(미완료 구매는 3일 뒤 자동 환불).
-- Android 16(target 36)의 edge-to-edge·predictive back 환경에서 `SafeArea`와 `App.back_requested`를 실기기 검증한다.
+게임에서 할 일은 아래 [출시 점검표](#출시-점검표)에 있다.
 
 ## Apple App Store
 
@@ -71,4 +56,39 @@ Release 내보내기에서 SDK를 넣었는데 `*_native_verified`가 `false`이
 4. `application/targeted_device_family` 기본값은 iPhone+iPad(2)다. iPad를 지원하지 않으면 iPhone(0)으로 바꾼다.
 5. 표준 HTTPS 외 암호화가 없다면 `application/additional_plist_content`에 `<key>ITSAppUsesNonExemptEncryption</key><false/>`를 넣어 수출 규정 질문을 생략할 수 있다(해당 여부는 게임이 판단).
 
-결제·광고·Game Center를 쓰려면 iOS 네이티브 도입이 먼저 필요하다(후보·보류 사유: [DEPENDENCIES.md](DEPENDENCIES.md#ios-billing-storekit-2--inappstore)). 도입 시 비소모성 상품에는 구매 복원 버튼(App Review 3.1.1), 개인 맞춤 광고에는 ATT 동의가 필요하다.
+결제·광고·Game Center를 쓰려면 iOS 네이티브 도입이 먼저 필요하다(후보·보류 사유: [의존성과 라이선스](DEPENDENCIES.md#ios-billing-storekit-2--inappstore)). 도입 시 비소모성 상품에는 구매 복원 버튼(App Review 3.1.1), 개인 맞춤 광고에는 ATT 동의가 필요하다.
+
+## 출시 점검표
+
+### 공통 점검
+
+- [ ] `app/name`, `version`, `build_number`, `android_package`, `ios_bundle`이 게임 값이고 `com.example.*`가 없다. `main_scene`이 게임 장면이면 `tools/configure.gd`가 남은 `com.example` 패키지·번들·상품 ID를 오류로 막는다.
+- [ ] `services/mode="native"`이며 사용할 기능의 `android_mode`·`android_native_verified`를 로컬 설정에서 켰다.
+- [ ] `transaction_received` → 검증·지급 기록 저장 → `finish_purchase()` 흐름을 구현했다([purchase_ledger 예제](../examples/purchase_ledger/README.md)).
+- [ ] 게임 시작 시 `App.billing.get_unfinished_transactions()`도 같은 경로로 처리한다(신호 연결 전 도착 거래 대응).
+- [ ] 실제 광고 ID와 UMP 동의 화면·거부·개인정보 설정 변경을 실기기에서 확인했다.
+- [ ] 아이콘·스플래시·스크린샷을 게임 리소스로 교체했다(`icon.svg`는 템플릿 기본 아이콘).
+- [ ] 한국 출시: 게임물 등급분류(자체등급분류)와 확률형 아이템 확률 표시 의무를 확인했다.
+
+### Google Play 점검
+
+- [ ] Play App Signing과 upload key를 설정하고 keystore는 환경변수로 주입한다([개발 안내](DEVELOPMENT.md#android-준비)).
+- [ ] Play Games 사용 시 Play App Signing 인증서 SHA-1로 OAuth credential을 추가한다([Android Play Games 설정](ANDROID_PLAY_GAMES.md)).
+- [ ] Ads SDK가 `AD_ID` 권한을 병합한다. Play Console의 광고 ID 선언·Data safety·대상 연령을 작성한다(아동 대상이면 Families 정책과 `tag_for_under_age_of_consent` 검토).
+- [ ] 내부 테스트 트랙에서 라이선스 테스터로 구매·취소·복원·구독을 확인한다(미완료 구매는 3일 뒤 자동 환불).
+- [ ] Android 16(target 36)의 edge-to-edge·predictive back 환경에서 `SafeArea`와 `App.back_requested`를 실기기 검증한다.
+
+### App Store 점검
+
+- [ ] 결제·광고·Game Center를 쓰지 않는 게임이다(쓴다면 iOS 네이티브 도입이 먼저다).
+- [ ] 위의 [iOS 게임 제출 절차](#apple-app-store)대로 실기기 실행·Archive·업로드를 확인했다.
+- [ ] iPad 지원 여부(`application/targeted_device_family`)와 수출 규정 답변을 정했다.
+
+### 기록할 것
+
+[게임 문서](game/README.md)의 "검증·출시 기록"에 아래 내용을 남긴다.
+
+- [ ] 날짜, 게임 버전과 commit, 사용한 엔진·도구 버전
+- [ ] 직접 확인한 기기·OS와 결과
+- [ ] 확인하지 못한 항목과 이유
+- [ ] 스토어 요건을 다시 확인한 날짜와 결과

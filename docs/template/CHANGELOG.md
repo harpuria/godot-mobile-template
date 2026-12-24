@@ -1,8 +1,20 @@
-# Template Changelog
+# 변경 기록
 
 템플릿 버전별 변경 기록이다. 버전은 SemVer이며 `GameConfig.TEMPLATE_VERSION`, README와 함께 갱신한다.
 `config/game.cfg`의 `app/version`은 게임 앱 버전이며 이 기록과 무관하다.
 파생 게임을 업데이트할 때는 [적용 절차](APPLYING.md#템플릿-버전-업데이트)를 따른다.
+
+## 다음 버전(미배포)
+
+### 변경
+
+- README를 세 템플릿(PC·모바일·웹) 공통 구성(실행 → 둘러보기 → 내 게임 → 빌드·배포 → 검증 → 문제 해결 → BOM → 문서 안내)으로 맞추고 문서 제목·문체·링크 이름을 통일했다.
+- `docs/game/README.md`: 양식을 추가했다. 게임 기획·템플릿 출처·결정·검증 기록을 한곳에 둔다.
+- `AGENTS.md`: 세 템플릿의 절 순서를 맞췄다(게임 작업 순서, 완료 기준, 프로젝트 정보 추가).
+- `docs/HOWTO.md`: `DEVELOPMENT.md`의 저장·광고·결제·Mock 절을 옮기고 자주 하는 작업별 안내를 추가했다.
+- 출시 점검표를 공통 점검, 플랫폼별 점검, 기록할 것으로 나눠 체크리스트로 정리했다.
+- `tools/new_game.sh`의 마지막 안내가 출처 기록 위치로 `docs/game/README.md`를 가리킨다.
+- 기존 파생 게임은 업데이트할 때 `AGENTS.md`에 적어 둔 템플릿 출처를 `docs/game/README.md`의 출처 표로 옮긴다.
 
 ## 0.7.0 — 2026-12-17
 

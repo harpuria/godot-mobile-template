@@ -1,4 +1,6 @@
-# Architecture — Mobile Template 0.7.0
+# 구조와 계약
+
+기준: 모바일 템플릿 **0.7.0**. `autoload/`, `core/`, `services/`를 수정하기 전에 읽는 설계 문서다. 일반 사용법은 [개발 안내](DEVELOPMENT.md)를 참고한다.
 
 ## Layer 책임
 
@@ -79,10 +81,10 @@ Mock은 Debug에서만 성공할 수 있고 실제 업적 보상/진행 저장�
 Android/iOS native는 플랫폼별 초기화 gate 기본 false다. Android AAR는 별도 Gradle preset의 SDK 포함 옵션으로 선택한다.
 GameConfig는 exporter가 주입한 whitelist 설정을 읽고 `android_mode=native`로 게임 서비스만 native로 선택할 수 있다.
 기본 흐름에는 새 singleton을 추가하지 않는다. `pgs_probe` feature는 App 초기화 전에 별도 진단 장면으로 분기한다.
-API, 화면 요청 의미 및 iOS 점수 범위는 [GAME_SERVICES.md](GAME_SERVICES.md)를 따른다.
+API, 화면 요청 의미 및 iOS 점수 범위는 [게임 서비스 안내](GAME_SERVICES.md)를 따른다.
 
 Android native billing의 pending/transaction update/finish/restore, 광고의 init/load/retry/재개/동의 변경 정책은 각 어댑터가 소유한다.
-SDK 정보 수신과 실제 스토어/계정 검증은 구분한다. 자세한 계약은 [ANDROID_SERVICES.md](ANDROID_SERVICES.md)를 따른다.
+SDK 정보 수신과 실제 스토어/계정 검증은 구분한다. 자세한 계약은 [Android 결제·광고·동의](ANDROID_SERVICES.md)를 따른다.
 
 ## 확장 절차
 
