@@ -145,7 +145,7 @@ App.ads.show_interstitial("between_rounds")
 ```
 
 - `rewarded_completed(placement_id)`: 보상은 반드시 이 신호에서만 지급한다.
-- `rewarded_failed(placement_id, reason)`: 비활성, 동의 부족, `busy`/`not_ready`, Mock 오류 시 발생한다.
+- `rewarded_failed(placement_id, reason)`: 비활성, 동의 부족, `busy`/`not_ready`, 보상 없이 닫힘(`reward_not_earned`, Android는 닫힌 뒤 약 1초), Mock 오류 시 발생한다.
 - `interstitial_closed(placement_id)`, `ad_failed(placement_id, reason)`: 전면 광고 닫힘과 일반 오류 신호다.
 - Mock은 0.3초 뒤 결과를 반환하며 화면과 개발 로그에서 확인할 수 있다.
 - 배너는 API만 있고 `banner_not_implemented`로 실패한다. App Open·Native 광고는 지원하지 않는다.

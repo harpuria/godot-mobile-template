@@ -4,6 +4,8 @@ extends AdsAdapter
 
 const TEST_UNITS := {"rewarded": "ca-app-pub-3940256099942544/5224354917", "interstitial": "ca-app-pub-3940256099942544/1033173712"}
 const CORE_METHODS := ["initialize", "set_request_configuration"]
+## 닫힘 콜백 뒤에 늦게 오는 보상 콜백을 기다리는 시간(초).
+const LATE_REWARD_SECONDS := 1.0
 const AD_METHODS := ["create", "load", "show", "destroy"]
 var _core: Object
 var _plugins: Dictionary = {}
@@ -17,6 +19,7 @@ var _retry_timers: Dictionary = {}
 var _active := ""
 var _placement := ""
 var _earned := false
+var _late_reward_timer: Timer
 
 ## 동의가 확정되기 전에는 SDK initialize/load를 호출하지 않는다.
 func initialize(privacy: PrivacyService) -> void:
@@ -55,6 +58,13 @@ func _bind_plugins(core: Object, rewarded: Object, interstitial: Object, privacy
 		add_child(timer)
 		timer.timeout.connect(_retry_load.bind(kind))
 		_retry_timers[kind] = timer
+	_late_reward_timer = Timer.new()
+	_late_reward_timer.one_shot = true
+	# 게임이 광고 중 SceneTree나 time_scale을 멈춰도 결과를 보낸다.
+	_late_reward_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_late_reward_timer.ignore_time_scale = true
+	add_child(_late_reward_timer)
+	_late_reward_timer.timeout.connect(_late_reward_expired)
 	rewarded.connect("on_rewarded_ad_user_earned_reward", _rewarded, CONNECT_DEFERRED)
 	_privacy.consent_updated.connect(_consent_changed)
 	_consent_changed(_privacy.status)
@@ -153,36 +163,51 @@ func _rewarded(uid: int, reward: Dictionary) -> void:
 	if _active != "rewarded" or uid != _uids.rewarded or _earned or float(reward.get("amount", 0)) <= 0:
 		return
 	_earned = true
-	rewarded_completed.emit(_placement)
+	var placement := _placement
+	if not _late_reward_timer.is_stopped():
+		_finish_ad(_active)
+	rewarded_completed.emit(placement)
 
+## 보상 없이 닫힌 보상형 광고는 늦은 보상 콜백을 잠시 기다린 뒤 실패로 끝낸다.
+## Next-Gen Ads 1.6.0 미만은 닫힘 콜백을 보상 콜백보다 먼저 보낼 수 있다.
 func _dismissed(uid: int, kind: String) -> void:
 	if kind != _active or uid != _uids[kind]:
 		return
+	if kind == "rewarded" and not _earned:
+		if _late_reward_timer.is_stopped():
+			_late_reward_timer.start(LATE_REWARD_SECONDS)
+		return
 	var placement := _placement
-	var earned := _earned
-	_active = ""
-	_placement = ""
-	_destroy(kind)
-	_load(kind)
+	_finish_ad(kind)
 	if kind == "interstitial":
 		interstitial_closed.emit(placement)
-	elif not earned:
-		rewarded_failed.emit(placement, "reward_not_earned")
+
+func _late_reward_expired() -> void:
+	if _active != "rewarded":
+		return
+	var placement := _placement
+	_finish_ad("rewarded")
+	rewarded_failed.emit(placement, "reward_not_earned")
 
 func _show_failed(uid: int, _error: Dictionary, kind: String) -> void:
 	if kind != _active or uid != _uids[kind]:
 		return
 	var placement := _placement
 	var earned := _earned
-	_active = ""
-	_placement = ""
-	_destroy(kind)
-	_load(kind)
+	_finish_ad(kind)
 	if kind == "rewarded":
 		if not earned:
 			rewarded_failed.emit(placement, "show_failed")
 	else:
 		ad_failed.emit(placement, "show_failed")
+
+## 표시 잠금을 풀고 사용한 광고를 폐기한 뒤 새 광고를 로드한다.
+func _finish_ad(kind: String) -> void:
+	_late_reward_timer.stop()
+	_active = ""
+	_placement = ""
+	_destroy(kind)
+	_load(kind)
 
 func _destroy(kind: String) -> void:
 	if int(_uids[kind]) >= 0:
