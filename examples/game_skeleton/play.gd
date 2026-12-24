@@ -55,7 +55,7 @@ func tap() -> void:
 		# 효과음은 여기서 AudioManager.play_sfx(stream)으로 재생한다.
 		_refresh()
 
-## 일시정지 메뉴를 열거나 닫는다. SceneTree.paused는 쓰지 않아 장면 전환이 막히지 않는다.
+## 일시정지 메뉴를 열거나 닫는다. SceneTree.paused는 쓰지 않아 배경음과 자동 저장이 이어진다.
 func toggle_pause() -> void:
 	set_paused(not paused)
 

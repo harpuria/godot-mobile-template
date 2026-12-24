@@ -8,6 +8,9 @@
 
 ### 수정
 
+- `autoload/save_manager.gd`: 저장 migration에서 스크립트 오류가 나면 빈 데이터를 정상으로 받아들여 기존 저장을 덮어쓰던 문제를 고쳤다. 이제 불러오기 실패로 처리해 원본을 보존하고 쓰기를 막는다.
+  **확인할 것:** migration이 데이터를 일부러 모두 지운다면 `return {}` 대신 인수를 `clear()`한 뒤 그대로 반환한다.
+- `autoload/scene_manager.gd`: `SceneTree.paused=true`일 때 장면 전환이 끝나지 않던 문제를 고쳤다. 멈춤 상태는 유지되므로 새 장면에서 풀어야 한다.
 - `services/ads/android_admob_adapter.gd`: 보상형 광고의 보상 콜백이 닫힘 콜백보다 늦게 오면 보상이 누락되던 문제를 고쳤다(Next-Gen Ads 1.6.0 미만에서 생길 수 있음).
   보상 없이 닫히면 1초 기다린 뒤 `reward_not_earned`를 보내므로, 건너뛴 광고의 실패 신호가 그만큼 늦어진다.
 

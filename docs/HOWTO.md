@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 		return
 ```
 
-`SceneTree.paused`를 쓰면 `SceneManager`의 장면 전환도 멈추므로 위처럼 장면의 값으로 진행만 멈추는 방식을 권장한다(전체 예제는 [게임 스켈레톤](../examples/game_skeleton/README.md)의 `play.gd`).
+위처럼 장면의 값으로 진행만 멈추는 방식을 권장한다. `SceneTree.paused`를 써도 `SceneManager`의 장면 전환은 끝나지만, 배경음과 30초 자동 저장이 멈추고 새 장면도 멈춘 채 시작하므로 전환 후 `get_tree().paused = false`로 풀어야 한다(전체 예제는 [게임 스켈레톤](../examples/game_skeleton/README.md)의 `play.gd`).
 
 ## 진행 저장과 세이브 구조 변경
 
@@ -80,6 +80,8 @@ func before_app_initialize() -> void:
 		old["new_field"] = 0
 		return old)
 ```
+
+변환 함수는 받은 `old`를 고쳐서 그대로 반환한다. 새 빈 Dictionary(`{}`)를 반환하면 스크립트 오류로 보고 불러오기를 실패 처리해 원본을 보존한다. 일부러 모두 지우려면 `old.clear()` 후 `old`를 반환한다.
 
 ## 사용자 설정 항목 추가하기
 

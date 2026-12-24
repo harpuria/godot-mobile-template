@@ -27,6 +27,8 @@ func change_scene(path: String, show_loading: bool = true) -> Error:
 	return OK
 
 func _ready() -> void:
+	# 게임이 SceneTree를 멈춘 상태(일시정지 메뉴에서 나가기 등)에서도 전환을 끝낸다.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 
 ## 로딩 화면을 먼저 그린 뒤 메인 스레드에서 장면을 읽는다. 대형 리소스 streaming은 범위 밖이다.
