@@ -40,7 +40,7 @@ feature flag는 시작 시 확정하며 런타임 재구성 API를 만들지 않
 ## 상태와 수명
 
 - App과 공통 관리자는 앱 수명이며 장면 변경으로 사라지지 않는다.
-- SceneManager는 요청 수락 직후 transitioning=true, 중복은 ERR_BUSY, scene_changed 이후 완료 신호.
+- SceneManager는 요청 수락 직후 transitioning=true, 중복은 ERR_BUSY, scene_changed 이후 완료 신호. SceneTree가 멈춰 있어도 전환을 끝낸다(멈춤 해제는 게임이 한다).
 - loading overlay를 그릴 두 프레임을 허용한 뒤 메인 스레드에서 ResourceLoader.load한다.
   threaded load 경로에서 이 4.7.2 환경의 종료 RefCounted 경고가 관찰되어 v0.1.0은 단순 load를 선택했다.
   대형 장면 streaming은 별도 요구가 생겼을 때 검증 후 추가한다.
@@ -55,6 +55,7 @@ SaveManager는 단일 JSON 슬롯과 version envelope만 소유한다. game이 s
 Settings는 별도 ConfigFile이며 저장 게임 초기화와 독립적이다.
 기본 JsonStore는 임시 파일 기록 후 rename한다. SaveManager는 저장마다 직전 파일을 `.bak`으로 남긴다.
 원본이 없거나 JSON으로 읽히지 않을 때만 `.bak`으로 복구하고 `recovered_from_backup`으로 알린다. 버전·migration 오류는 손상이 아니므로 되돌리지 않는다.
+migration이 인수와 다른 빈 Dictionary를 반환하면 GDScript 런타임 오류로 보고 load 실패로 처리한다. 의도적인 초기화는 인수를 clear()해 반환한다.
 복구 직후와 reset 직후의 첫 저장은 백업을 갱신하지 않아, 읽지 못한 원본이 정상 백업을 덮어쓰지 않는다. 읽지 못한 원본은 `.unreadable`로 보관한다.
 read/parse/schema 실패 후에는 원본을 덮어쓰지 않는다. 쓰기 금지는 사용자 복구 결정 또는 정상 load로 해제한다.
 bootstrap은 기본 `SaveRecoveryPopup`으로 그 결정을 받는다. `[save] recovery_popup=false`면 게임이 신호와 `write_blocked`로 직접 처리한다.

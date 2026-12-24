@@ -48,6 +48,7 @@ func _run() -> void:
 		return
 	_check_game_init_hook()
 	_check_backup_only_slot()
+	_check_failed_migration()
 	App.initialize()
 	check(App.ready_for_game, "App initialization")
 	var billing_before := App.billing
@@ -226,9 +227,14 @@ func _run() -> void:
 	check(SceneManager.change_scene("res://demo/main.tscn") == ERR_BUSY, "Duplicate transition rejected")
 	var transitioned: bool = await _wait_transition()
 	check(transitioned and get_tree().current_scene.name == "TransitionDemo", "Scene transition completed")
+	# 일시정지 메뉴에서 나갈 때처럼 SceneTree가 멈춘 상태에서도 전환이 끝나야 한다.
+	get_tree().paused = true
 	SceneManager.change_scene("res://demo/main.tscn", false)
 	transitioned = await _wait_transition()
-	check(transitioned and get_tree().current_scene.name == "Demo", "Demo instantiated")
+	check(transitioned and get_tree().current_scene.name == "Demo", "Demo instantiated while the tree is paused")
+	get_tree().paused = false
+	if not transitioned:
+		await _wait_transition()
 	# 실제 데모 버튼의 Callable을 실행해 UI 배선을 함께 검사한다.
 	var demo := get_tree().current_scene
 	for text in ["Save Test", "Load Test", "Play SFX", "Play UI Sound", "Play BGM", "Stop BGM"]:
@@ -313,6 +319,26 @@ func _check_backup_only_slot() -> void:
 	slot.schema_version = 2
 	check(slot.load_slot() == OK and slot.data.get("level") == 50 and not slot.write_blocked, "Retry recovers a compatible lone backup")
 	check(slot.dirty and slot.flush() == OK and FileAccess.get_file_as_bytes(backup_path) == backup_bytes, "Recovered progress can be saved without replacing its backup")
+	slot.free()
+
+## 실패한 migration이 원본 저장을 빈 데이터로 덮어쓰지 않는지 검사한다.
+## 반환형이 Dictionary인 GDScript 함수는 런타임 오류 때 새 빈 Dictionary를 돌려주므로 그 결과를 재현한다.
+func _check_failed_migration() -> void:
+	var slot := preload("res://autoload/save_manager.gd").new()
+	slot.storage_path = test_dir.path_join("failed_migration.json")
+	JsonStore.write(slot.storage_path, {"version": 1, "data": {"coins": 500}})
+	var original := FileAccess.get_file_as_bytes(slot.storage_path)
+	slot.schema_version = 2
+	slot.register_migration(1, func(_old: Dictionary) -> Dictionary: return {})
+	check(slot.load_slot() == ERR_INVALID_DATA and slot.write_blocked, "Failed migration blocks writing")
+	slot.set_value("coins", 0)
+	check(slot.flush() == ERR_UNAUTHORIZED and FileAccess.get_file_as_bytes(slot.storage_path) == original, "Failed migration preserves the original save")
+	slot.register_migration(1, Callable())
+	check(slot.load_slot() == ERR_INVALID_PARAMETER and slot.write_blocked, "Invalid migration callable is rejected")
+	slot.register_migration(1, func(old: Dictionary) -> Dictionary:
+		old.clear()
+		return old)
+	check(slot.load_slot() == OK and slot.data.is_empty() and not slot.write_blocked, "Migration may clear data on purpose")
 	slot.free()
 
 ## bootstrap의 게임 초기화 hook 호출과 잘못된 script 거절을 검증한다.

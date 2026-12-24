@@ -87,7 +87,7 @@ godot --headless --path . --script res://tools/configure.gd
 - **광고·동의:** 보상은 `rewarded_completed`에서 지급한다. 광고는 privacy.can_request_ads(), 분석은 privacy.can_use_services()가 필요하며 `privacy_enabled=false`도 허용 상태가 아니다.
 - **결제:** 게임은 logical 상품 ID를 전달한다. Native는 transaction_received를 검증·저장한 뒤 finish_purchase를 호출하고 purchase_token으로 중복 지급을 방지한다. Android native는 시작·재개 때 미완료 구매를 다시 보내므로 게임은 첫 장면에서 신호를 연결하고 `get_unfinished_transactions()`도 처리한다. Native 복원 목록에는 스토어가 보유 중으로 반환한 완료 토큰도 포함된다. Mock은 transaction_id를 사용한다. Mock 복원은 같은 실행 세션의 비소모성·구독 거래만 반환한다.
 - **Mock 선택:** `mode="mock"`인 debug 빌드에서 사용한다. 모바일은 `allow_mobile_debug_mocks=true`도 필요하다. release는 Mock을 선택하지 않는다. Android 결제·광고·UMP는 기능별 native gate와 SDK 포함 옵션이 필요하다.
-- **일시정지·전환:** 모바일 pause 시 오디오가 멈추고, `App.paused` 동기 구독자가 기록한 변경까지 저장한다. 게임 전체의 일시정지 정책은 게임이 정한다. SceneManager는 메인 스레드에서 로드하고 `_process`를 사용한다. `SceneTree.paused=true` 상태에서 장면 이동이 필요하면 process mode와 복귀 정책을 함께 검증한다.
+- **일시정지·전환:** 모바일 pause 시 오디오가 멈추고, `App.paused` 동기 구독자가 기록한 변경까지 저장한다. 게임 전체의 일시정지 정책은 게임이 정한다. SceneManager는 메인 스레드에서 로드하고 `_process`를 사용한다. `SceneTree.paused=true`여도 전환은 끝나며, 멈춤 해제는 게임이 한다.
 
 ## 변경 후 검증
 
