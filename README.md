@@ -49,7 +49,7 @@ Mock 구매 복원은 앱을 끄지 않은 상태에서 확인한다(실제 스�
 
 ## 3. 내 게임 시작하기
 
-먼저 [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 폴더를 준비하고 출처를 기록한다(AI 작업 시에도 동일). 이후 아래 두 방법 중 하나로 시작한다.
+먼저 [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 폴더를 준비하고, [게임 문서](docs/game/README.md)에 기획과 템플릿 출처를 적는다(AI 작업 시에도 동일). 이후 아래 두 방법 중 하나로 시작한다.
 
 ### 스크립트로 시작하기 (권장)
 
@@ -168,7 +168,9 @@ Billing SDK용 Kotlin runtime은 `2.2.10`(Apache-2.0)이 적용되며, 기준 �
 
 | 문서 | 내용 |
 | --- | --- |
-| [개발 안내](docs/DEVELOPMENT.md) | 설정, 코드 예제, Godot MCP, Android·iOS 빌드 방법 |
+| [개발 안내](docs/DEVELOPMENT.md) | 요구 환경, 폴더 구조, 설정, Godot MCP, Android·iOS 빌드 방법 |
+| [자주 하는 작업](docs/HOWTO.md) | 입력·일시정지, 저장, 사운드, 번역, 아이콘, 광고·결제 |
+| [게임 문서](docs/game/README.md) | 파생 게임의 기획·출처·결정·검증 기록(게임 작업 전 작성) |
 | [게임 폴더 안내](game/README.md) | `game/`에서 쓰는 공통 API, 초기화 훅 |
 | [게임 스켈레톤 예제](examples/game_skeleton/README.md) | 타이틀·플레이·결과, 일시정지, 저장, 번역, 게임 검사 |
 | [구매 처리 예제](examples/purchase_ledger/README.md) | 서버 검증 없이 시작하는 구매 지급·중복 방지 레퍼런스 |

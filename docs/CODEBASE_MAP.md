@@ -33,7 +33,8 @@ project.godot
 | --- | --- |
 | 템플릿을 새 게임에 적용·업데이트 | `docs/template/APPLYING.md`, `docs/template/CHANGELOG.md` |
 | 새 게임의 첫 구조 만들기 | `tools/new_game.sh "이름" 패키지ID [방향]` 한 번 실행(스켈레톤 복사·경로 치환·`[app]` 설정·configure·게임 검사). 구조 설명은 `examples/game_skeleton/README.md` |
-| 게임 장면·규칙 추가 | `game/README.md`, `game/`; 첫 장면 연결은 `config/game.cfg`의 `app/main_scene` |
+| 게임 기획·출처·검증 기록 | `docs/game/README.md` |
+| 게임 장면·규칙 추가 | `game/README.md`, `docs/HOWTO.md`, `game/`; 첫 장면 연결은 `config/game.cfg`의 `app/main_scene` |
 | 게임 전용 검사 | `game/tests/`(export 제외); 실행기 예시는 `examples/game_skeleton/tests/game_tests.gd` |
 | 초기화 순서·게임 hook·서비스 선택 변경 | `scenes/bootstrap.gd`, `autoload/app.gd`, `autoload/game_config.gd` |
 | 게임 진행 저장·migration·백업 복구 | `autoload/save_manager.gd`, `ui/popup/save_recovery_popup.gd`; 게임별 schema·변환 함수는 `game/`의 init script, `app/init_script`로 연결 |
@@ -116,7 +117,7 @@ Android 결제·광고·UMP의 가짜 SDK 계약은 `tests/android_services_chec
 
 - 계층·초기화·저장·서비스 계약 변경: [구조와 계약](ARCHITECTURE.md).
 - dependency 선정·설치·버전 변경: [의존성과 라이선스](DEPENDENCIES.md), [README의 BOM](../README.md#dependency-bom).
-- 템플릿 기능의 기존 검증 범위 판단·새 결과 기록: [검증 기록](template/VALIDATION.md). 실행 환경·날짜와 직접 검증/사용자 보고를 구분한다. 파생 게임의 검증은 게임 프로젝트의 문서(예: `docs/VALIDATION.md`, `docs/PLAYTEST_NOTES.md`)에 따로 기록한다.
+- 템플릿 기능의 기존 검증 범위 판단·새 결과 기록: [검증 기록](template/VALIDATION.md). 실행 환경·날짜와 직접 검증/사용자 보고를 구분한다. 파생 게임의 검증은 [게임 문서](game/README.md)에 따로 기록한다.
 - 새 게임에 적용·버전 업데이트: [템플릿 적용 절차](template/APPLYING.md), [변경 기록](template/CHANGELOG.md).
 - 처음 실행·새 게임 생성: [README](../README.md). 상세 설정·API·플랫폼 export: [개발 안내](DEVELOPMENT.md).
 - 스토어 제출 준비: [스토어 배포 안내](STORE_RELEASE.md).

@@ -1,7 +1,7 @@
 # 개발 안내
 
 처음 실행하는 방법은 [README](../README.md)를 먼저 본다.
-이 문서는 설정, API, 모바일 빌드와 배포를 다룬다. 파일 경로와 명령은 모두 저장소 루트 기준이다.
+기능별 구현 방법은 [자주 하는 작업](HOWTO.md)에 있다. 이 문서는 요구 환경, 폴더 구조, 설정, 모바일 빌드를 다룬다. 파일 경로와 명령은 모두 저장소 루트 기준이다.
 
 ## 목적
 
@@ -82,7 +82,8 @@ tests/                  실제 SceneTree 통합 검사, fixtures/ 검사용 스�
 tools/                  새 게임 시작(new_game.sh), 설정 동기화(configure.gd), 문서 링크·버전 표기 검사(check_docs.py)
 .github/workflows/      headless 통합 검사 CI
 docs/                   설계, 의존성 기록, 개발 안내
-  template/             템플릿 적용 절차, 변경 기록, 구현 계획·검증 기록
+  game/                 게임 기획·결정·검증 기록 양식(파생 게임이 채움)
+  template/             템플릿 적용 절차, 변경 기록, 검증 기록
 ```
 
 ## 시작하기
@@ -147,7 +148,7 @@ Godot은 `GODOT` 환경변수, PATH의 `godot`, macOS 기본 경로(`/Applicatio
 2. [examples/game_skeleton](../examples/game_skeleton/README.md)을 `game/`에 복사하거나 `game/main.tscn`을 직접 만들어 `app/main_scene`에 지정한다.
 3. `config/products.json`에 논리 ID, 상품 타입, 스토어별 ID를 적고 쓰지 않는 기능 플래그는 `false`로 끈다.
 4. `tools/configure.gd`를 실행해 설정을 반영한다. `main_scene`이 게임 장면인데 패키지·번들 ID나 결제를 켠 경우의 상품 ID가 `com.example`로 시작하면 파일을 바꾸지 않고 종료 코드 1로 끝난다.
-5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([저장과 설정](#저장과-설정)).
+5. 저장 스키마·마이그레이션이 필요하면 `game/`에 초기화 스크립트를 만들고 `app/init_script`에 지정한다([진행 저장과 세이브 구조 변경](HOWTO.md#진행-저장과-세이브-구조-변경)).
 6. 게임 장면에서는 공개 API만 사용한다. `demo/`는 통합 검사와 진단 preset이 쓰므로 지우지 않는다(iOS·스토어·Web 프리셋에서 자동 제외).
 7. 결제를 쓰면 [examples/purchase_ledger](../examples/purchase_ledger/README.md)를 `game/`에 복사해 지급 규칙을 정한다.
 
@@ -241,88 +242,6 @@ sdkmanager --sdk_root=<android_sdk_path> "platform-tools" "build-tools;36.1.0" "
 
 - **결제·광고:** StoreKit/IAP는 App Store Connect 상품·sandbox 계정·entitlement 검증이 필요하며, StoreKit 2 0.2는 Experimental 단계라 제외했다. AdMob·UMP·ATT는 추후 광고 어댑터 선정 시 연동하며, Mock 동의는 실제 ATT 권한을 요청하지 않는다.
 - **보안:** 인증서, `.p12`, `.p8`, 프로비저닝 프로필, 비밀번호는 커밋하지 않는다.
-
-## 광고
-
-```gdscript
-if App.ads.is_rewarded_ready():
-    App.ads.show_rewarded("revive")
-App.ads.show_interstitial("between_rounds")
-```
-
-- `rewarded_completed(placement_id)`: 보상은 반드시 이 신호에서만 지급한다.
-- `rewarded_failed(placement_id, reason)`: 비활성, 동의 부족, `busy`/`not_ready`, Mock 오류 시 발생한다.
-- `interstitial_closed(placement_id)`, `ad_failed(placement_id, reason)`: 전면 광고 닫힘과 일반 오류 신호다.
-- Mock은 0.3초 뒤 결과를 반환하며 화면과 개발 로그에서 확인할 수 있다.
-- 배너는 API만 있고 `banner_not_implemented`로 실패한다. App Open·Native 광고는 지원하지 않는다.
-
-## 인앱 결제
-
-```gdscript
-App.billing.purchase("REMOVE_ADS")
-App.billing.restore_purchases()
-```
-
-상품 타입은 `consumable`, `non_consumable`, `subscription`이다. 게임은 논리 ID만 넘기고, 서비스가 현재 스토어(`GameConfig.store()`: `google_play` / `app_store`)의 상품 ID로 매핑한다. 구매·복원은 한 번에 하나씩만 진행하며 없는 상품은 `invalid_product`로 실패한다.
-
-- 신호: `purchase_completed(product_id, transaction)`, `purchase_cancelled(product_id)`, `purchase_failed(product_id, reason)`, `restore_completed(transactions)`, `restore_failed(reason)`.
-- **Mock:** 거래 Dictionary에 `transaction_id`, `product_id`, `store_id`, `type`, `mock=true`가 담긴다. Mock 복원은 **현재 실행 세션**의 비소모성·구독 상품만 반환한다.
-- **Android 네이티브:** 가격·offer 조회, 대기(`pending`), 취소, 복원, acknowledge/consume을 지원한다. `transaction_received`는 미검증 수신이므로 게임(또는 서버)이 검증·중복 지급 방지·저장을 끝낸 뒤 `finish_purchase(token)`을 호출한다.
-- **미완료 거래 동기화:** 앱 시작·재개 시 보유 구매를 조용히 조회해 미완료 거래를 `transaction_received`로 다시 보낸다(`restore_completed`는 발생하지 않음). 신호 연결 전에 도착한 거래는 `App.billing.get_unfinished_transactions()`로 확인한다([purchase_ledger 예제](../examples/purchase_ledger/README.md), [구매 API 계약](ANDROID_SERVICES.md#google-play-billing-계약)).
-- 영수증 검증 서버와 게임별 보상·구독 만료 정책은 포함하지 않는다. 중복 지급 방지와 영구 권한은 게임이 직접 관리한다.
-
-## Mock 서비스
-
-데스크톱 디버그는 기본이 `mode="mock"`이다(`Engine.is_editor_hint()`가 `false`여도 동작). 모바일 디버그에서 Mock을 쓰려면 `allow_mobile_debug_mocks=true`를 추가한다.
-**릴리스 빌드에서는 어떤 설정을 해도 Mock이 선택되지 않으며**, `MockBillingAdapter` 직접 호출도 차단된다.
-Android 네이티브는 SDK 포함 옵션·`mode`·`*_native_verified`가 모두 맞을 때만 활성화되고, 아니면 `unavailable`이 된다.
-
-```gdscript
-App.billing.set_mock_result("cancel") # success / cancel / error, 다음 요청에만 적용
-App.billing.purchase("REMOVE_ADS")
-App.ads.set_mock_result("error")
-App.privacy.set_mock_status("denied")
-App.privacy.request_consent()
-App.analytics.track_event("level_started", {"level": 1})
-App.analytics.set_user_property("language", "ko")
-App.review.request_review()
-```
-
-- `Privacy` 초기 상태는 `unknown`이다. 광고 자격은 `can_request_ads()`, 분석 허용은 `can_use_services()`로 구분한다.
-- 네이티브 UMP의 `ads_allowed`는 광고 요청 자격만 뜻하며 분석 동의가 아니다. `privacy_enabled=false`여도 광고·분석은 차단된다.
-- 분석 Mock은 이벤트·속성 이름만 로그에 남기고 값은 출력하지 않는다. 리뷰의 `mock_requested`는 실제 창 표시나 작성 완료를 뜻하지 않는다.
-
-## 저장과 설정
-
-```gdscript
-SaveManager.set_value("progress", {"level": 2})
-var error := SaveManager.save_slot()
-SaveManager.load_slot()
-Settings.set_setting("bgm_volume", 0.7)
-Settings.set_setting("haptics_enabled", true)
-```
-
-- **저장 형식:** `user://save.json` 단일 슬롯, `{ "version": 1, "data": {...} }`. JSON 호환 타입만 쓰며 불러온 숫자는 `float`일 수 있어 정수는 `int(...)`로 읽는다.
-- **자동 저장:** `set_value()`가 변경 표시를 남기며 30초마다, 앱 일시정지 시, 종료 시 자동 저장한다(`data`를 직접 수정했으면 `mark_dirty()` 호출).
-- **백업·복구:** `.tmp` 파일에 쓴 뒤 이름을 바꾸고 직전 파일을 `save.json.bak`으로 남긴다. 원본이 없거나 손상되면 `.bak`으로 복구하고 `recovered_from_backup(error)`를 보낸다(버전·마이그레이션 오류는 백업으로 되돌리지 않음).
-- **복구 실패:** 기존 파일을 보존하고 쓰기를 차단한 채 `bootstrap`이 `SaveRecoveryPopup`(다시 시도 / 두 번 눌러 새로 시작)을 띄운다. 새로 시작하면 손상 원본을 `save.json.unreadable`로 보관한다. 팝업 문구는 `SAVE_RECOVERY_*` 번역 키로 바꿀 수 있고, `[save] recovery_popup=false`면 게임이 직접 `reset_slot()` 흐름을 구현한다.
-- **한계:** 암호화, 클라우드 저장, 갑작스러운 전원 차단 보호, 다중 프로세스 동시 쓰기는 제공하지 않는다. 저장 실패 시 `save_failed`/`load_failed` 신호를 보내며 종료 저장에 실패하면 자동 종료를 보류한다.
-
-게임별 스키마와 마이그레이션은 `config/game.cfg`의 `app/init_script`에 지정한 `RefCounted` 스크립트의 `before_app_initialize()`에서 등록한다. `bootstrap`이 `App.initialize()` 직전에 호출하며, F6으로 게임 장면만 실행하면 호출되지 않으므로 저장 확인은 F5로 한다. 스크립트 오류가 나면 로그만 남기고 계속 진행하므로 더 높은 버전의 저장 파일은 불러오기 실패(쓰기 차단)가 된다.
-
-```gdscript
-# game/game_init.gd — config: init_script="res://game/game_init.gd"
-extends RefCounted
-
-func before_app_initialize() -> void:
-    SaveManager.schema_version = 2
-    SaveManager.register_migration(1, func(old: Dictionary) -> Dictionary:
-        old["new_field"] = 0
-        return old)
-```
-
-- **`Settings`:** `user://settings.cfg`에 변경 즉시 저장한다(BGM·SFX·UI 볼륨, `haptics_enabled`, `language`, 게임 옵션). `language` 기본값은 빈 값(기기 언어)이며 번역이 없는 언어는 `en`으로 표시된다(`.po` 등록 예시는 [game_skeleton](../examples/game_skeleton/README.md) 참고, 목록 변경은 `SettingsPanel.languages`).
-- **`AudioManager`:** BGM 1개, SFX·UI 최대 16개를 동시에 재생한다. 반복 여부는 `AudioStream` 리소스에서 정한다.
 
 ## 내보내기
 

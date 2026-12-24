@@ -11,6 +11,8 @@
 
 ## 공통 기능 사용하기
 
+기능별 단계와 예제는 [자주 하는 작업](../docs/HOWTO.md)에 있다.
+
 - **광고:** `App.ads.show_rewarded("revive")`로 표시하고, 보상은 `rewarded_completed` 신호에서 지급한다.
 - **구매:** `App.billing.purchase("REMOVE_ADS")`로 요청하고, 성공·취소·실패 신호를 처리한다.
 - **저장:** `SaveManager.set_value("progress", {...})`로 값을 기록하고 필요 시 `SaveManager.flush()`로 즉시 저장한다.
